@@ -165,7 +165,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <button id="vStory" class="pxb" aria-pressed="true"><canvas></canvas><b>Story</b></button>
       <button id="v3d" class="pxb" aria-pressed="false"><canvas></canvas><b>3D map</b></button>
       <button id="vDead" class="pxb" aria-pressed="false"><canvas></canvas><b>Death toll</b></button>
-      <button id="snd" aria-pressed="false" aria-label="Sound is off. Turn sound on"><svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="wv" d="M18 8.5q2.5 3.5 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="wv wv2" d="M21 5.5q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line class="sl" x1="3" y1="2" x2="25" y2="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="hint" id="hint">Best with sound on</span></button>
+      <button id="snd" aria-pressed="false" aria-label="Sound is off. Turn sound on"><svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="wv" d="M18 8.5q2.5 3.5 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="wv wv2" d="M21 5.5q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line class="sl" x1="3" y1="2" x2="25" y2="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
   </div>
   <nav class="chap" id="chap" aria-label="Chapters"></nav>
@@ -365,9 +365,8 @@ function tick(level=1){const C=S.ctx;if(!S.on||!C)return;const now=performance.n
  const g=C.createGain();g.gain.setValueAtTime(.07*level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.035);s.connect(f);f.connect(g);g.connect(S.out);g.connect(S.rev);s.start(t,Math.random());s.stop(t+.05)}
 function soundCold(on){if(!S.ctx)return;const t=S.ctx.currentTime;S.wind.gain.setTargetAtTime(on?.05:.006,t,1.2);S.lp.frequency.setTargetAtTime(on?260:520,t,1.5)}
 function toggleSound(){if(!S.ctx)initAudio();S.on=!S.on;S.ctx.resume();S.master.gain.setTargetAtTime(S.on?.9:0,S.ctx.currentTime,.4);
- $('snd').setAttribute('aria-label',S.on?'Sound is on. Turn sound off':'Sound is off. Turn sound on');$('snd').setAttribute('aria-pressed',String(S.on));$('hint').style.opacity=0;if(S.on){twinkle(.04);soundCold(document.body.classList.contains('cold'))}}
+ $('snd').setAttribute('aria-label',S.on?'Sound is on. Turn sound off':'Sound is off. Turn sound on');$('snd').setAttribute('aria-pressed',String(S.on));if(S.on){twinkle(.04);soundCold(document.body.classList.contains('cold'))}}
 $('snd').addEventListener('click',()=>{toggleSound();$('snd').classList.add('just')});$('snd').addEventListener('mouseleave',()=>$('snd').classList.remove('just'));
-setTimeout(()=>{$('hint').style.opacity=0},9000);
 let scrAcc=0,lastY=scrollY;addEventListener('scroll',()=>{scrAcc+=Math.abs(scrollY-lastY);lastY=scrollY;if(scrAcc>110){scrAcc=0;tick(.35)}},{passive:true});
 
 /* ================= PIXEL EFFECTS ================= */
