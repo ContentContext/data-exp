@@ -774,6 +774,9 @@ const steps=[...document.querySelectorAll('.step')];let scq=false;
 function syncCh(){scq=false;const mid=innerHeight*.45;let a=-1;for(const s of steps){if(s.getBoundingClientRect().top<=mid)a=+s.dataset.i;else break}
  reveal();if(a<0){if(CW.target){CW.target=false;coldWipe(false)}return}setCh(a)}
 addEventListener('scroll',()=>{if(!scq){scq=true;requestAnimationFrame(syncCh)}},{passive:true});
+// fallbacks for embedded viewers: also check on visibility changes and on a light timer
+const io2=new IntersectionObserver(()=>{if(!scq){scq=true;requestAnimationFrame(syncCh)}},{threshold:[0,.25,.5,.75,1]});steps.forEach(x=>io2.observe(x));
+let lastSY=-1;setInterval(()=>{const y=scrollY+document.documentElement.scrollTop;if(y!==lastSY&&!scq){lastSY=y;scq=true;requestAnimationFrame(syncCh)}},200);
 function goCh(i){const s=$('ch'+i);if(s)s.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
 function view(v){
  ['vStory','v3d','vDead'].forEach(id=>$(id).setAttribute('aria-pressed',String(({vStory:'story',v3d:'3d',vDead:'dead'})[id]===v)));
