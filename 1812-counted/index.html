@@ -350,30 +350,62 @@ let scrAcc=0,lastY=scrollY;addEventListener('scroll',()=>{scrAcc+=Math.abs(scrol
 
 /* ================= PIXEL EFFECTS ================= */
 const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
-function pixelTitle(h){
- if(RM||h.dataset.px||!h.clientWidth){h.classList.remove('pxw');return}h.dataset.px=1;
+// titles assemble from pixels on the way down and scatter back out on the way up
+function pixelTitle(h,out=false){
+ if(RM||!h.clientWidth){h.classList.remove('pxw');return}
+ if(out?h._st!=='in':h._st==='in')return;h._st=out?'out':'in';
+ if(h._cv){cancelAnimationFrame(h._raf);h._cv.remove();h._cv=null}
  const cs=getComputedStyle(h),font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,W=h.clientWidth,fs=parseFloat(cs.fontSize),lh=parseFloat(cs.lineHeight)||fs*1.1;
  const o=document.createElement('canvas').getContext('2d');o.font=font;
  const lines=[];let cur='';h.textContent.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(o.measureText(t).width>W&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur);
  const H=Math.ceil(lines.length*lh+fs*.35);o.canvas.width=W;o.canvas.height=H;o.font=font;o.fillStyle='#000';o.textBaseline='alphabetic';
  lines.forEach((l,i)=>o.fillText(l,0,i*lh+fs*.92));
  const d=o.getImageData(0,0,W,H).data,P=2,pts=[];
- for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)if(d[(y*W+x)*4+3]>110)pts.push({x,y,sx:x+(Math.random()-.5)*W*.6,sy:y+(Math.random()-.5)*260,dl:Math.random()*450+(x/W)*250});
+ for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)if(d[(y*W+x)*4+3]>110)pts.push({x,y,sx:x+(Math.random()-.5)*W*.6,sy:y+(Math.random()-.5)*260,dl:out?Math.random()*250+(1-x/W)*200:Math.random()*450+(x/W)*250});
  const cv=document.createElement('canvas'),r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;Object.assign(cv.style,{position:'absolute',left:0,top:0,width:W+'px',height:H+'px',pointerEvents:'none'});
- h.appendChild(cv);const c=cv.getContext('2d');c.scale(r,r);const col=getComputedStyle(h.parentElement).color;h.style.color='transparent';const t0=performance.now(),dur=1100;
- (function fr(t){const e=t-t0;c.clearRect(0,0,W,H);c.fillStyle=col;let done=true;
-  for(const p of pts){let k=Math.min(1,Math.max(0,(e-p.dl)/dur));if(k<1)done=false;k=1-Math.pow(1-k,3);c.globalAlpha=Math.min(1,k*2.2);c.fillRect(p.sx+(p.x-p.sx)*k,p.sy+(p.y-p.sy)*k,1.6,1.6)}
-  if(!done){requestAnimationFrame(fr);if(Math.random()<.25)tick(.25)}else{h.classList.remove('pxw');h.style.transition='color .6s';h.style.color='';cv.style.transition='opacity .45s';cv.style.opacity=0;setTimeout(()=>cv.remove(),500)}})(t0);
+ h.appendChild(cv);h._cv=cv;const c=cv.getContext('2d');c.scale(r,r);const col=getComputedStyle(h.parentElement).color;
+ h.style.transition='none';h.classList.add('pxw');h.style.color='transparent';const t0=performance.now(),dur=out?650:1100;
+ (function fr(t){if(h._cv!==cv)return;const e=t-t0;c.clearRect(0,0,W,H);c.fillStyle=col;let done=true;
+  for(const p of pts){let k=Math.min(1,Math.max(0,(e-p.dl)/dur));if(k<1)done=false;k=1-Math.pow(1-k,3);if(out)k=1-k;c.globalAlpha=Math.min(1,k*2.2);c.fillRect(p.sx+(p.x-p.sx)*k,p.sy+(p.y-p.sy)*k,1.6,1.6)}
+  if(!done){h._raf=requestAnimationFrame(fr);if(Math.random()<.25)tick(.25);return}
+  h._cv=null;if(out){cv.remove();return}
+  h.classList.remove('pxw');h.style.transition='color .6s';h.style.color='';cv.style.transition='opacity .45s';cv.style.opacity=0;setTimeout(()=>cv.remove(),500)})(t0);
 }
-function dissolve(el,delay=0){
- const show=()=>el.classList.remove('pxp');if(RM||el.dataset.px){show();return}el.dataset.px=1;const W=el.clientWidth,H=el.clientHeight;if(!W||!H){show();return}
+// paragraphs dissolve in from a pixel cover, and back into it when scrolling up
+function dissolve(el,delay=0,out=false){
+ if(RM){el.classList.remove('pxp');return}
+ if(out?el._st!=='in':el._st==='in')return;el._st=out?'out':'in';
+ if(el._cv){el._cv.remove();el._cv=null}
+ const W=el.clientWidth,H=el.clientHeight;if(!W||!H){el.classList.toggle('pxp',out);return}
  const cv=document.createElement('canvas'),r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;Object.assign(cv.style,{position:'absolute',left:0,top:0,width:W+'px',height:H+'px',pointerEvents:'none'});
- el.appendChild(cv);const c=cv.getContext('2d');c.scale(r,r);const P=4,bg=css('--bg')||'#fff';const cells=[];
+ el.appendChild(cv);el._cv=cv;const c=cv.getContext('2d');c.scale(r,r);const P=4,bg=css('--bg')||'#fff';const cells=[];
  for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)cells.push([x,y,Math.random()]);cells.sort((a,b)=>a[2]-b[2]);
- c.fillStyle=bg;c.fillRect(0,0,W,H);show();let i=0;const t0=performance.now()+delay,dur=700;
- (function fr(t){if(t<t0){requestAnimationFrame(fr);return}const k=Math.min(1,(t-t0)/dur),to=Math.floor(cells.length*k);for(;i<to;i++)c.clearRect(cells[i][0],cells[i][1],P,P);
-  if(k<1)requestAnimationFrame(fr);else cv.remove()})(performance.now());
+ c.fillStyle=bg;if(!out)c.fillRect(0,0,W,H);el.classList.remove('pxp');let i=0;const t0=performance.now()+(out?0:delay),dur=out?450:700;
+ (function fr(t){if(el._cv!==cv)return;if(t<t0){requestAnimationFrame(fr);return}const k=Math.min(1,(t-t0)/dur),to=Math.floor(cells.length*k);
+  for(;i<to;i++){if(out)c.fillRect(cells[i][0],cells[i][1],P,P);else c.clearRect(cells[i][0],cells[i][1],P,P)}
+  if(k<1){requestAnimationFrame(fr);return}el._cv=null;if(out)el.classList.add('pxp');cv.remove()})(performance.now());
 }
+// the switch into −30°: a pixel wipe to black with the reading, then back to white on the way out
+const CW={cv:null,raf:0};
+function coldWipe(on){
+ const apply=()=>{document.body.classList.toggle('cold',on);soundCold(on);const e=$('ledger');e.style.display='none';void e.offsetHeight;e.style.display=''};
+ if(CW.cv){cancelAnimationFrame(CW.raf);CW.cv.remove();CW.tx.remove();CW.cv=null}
+ if(RM){apply();return}
+ const th=$('top').offsetHeight,W=innerWidth,H=innerHeight-th,r=Math.min(2,devicePixelRatio||1),P=14;
+ const cv=document.createElement('canvas');cv.width=W*r;cv.height=H*r;Object.assign(cv.style,{position:'fixed',left:0,top:th+'px',width:W+'px',height:H+'px',zIndex:35,pointerEvents:'none'});
+ const tx=document.createElement('div');tx.setAttribute('aria-hidden','true');Object.assign(tx.style,{position:'fixed',left:0,right:0,top:th+'px',bottom:0,zIndex:36,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',pointerEvents:'none',color:'#fff',opacity:0,transition:'opacity .35s',textAlign:'center',padding:'0 20px'});
+ if(on)tx.innerHTML='<div style="font:italic 400 clamp(90px,16vw,220px)/1 \'Libre Caslon Text\',Georgia,serif">−30°</div><div style="font:500 clamp(16px,1.6vw,22px)/1.4 \'Public Sans\',sans-serif;margin-top:14px">Réaumur · about −38°C · 6 December 1812</div><div style="font:15px/1.4 \'Public Sans\',sans-serif;margin-top:6px;color:#00c2ff">The coldest point on Minard\'s map</div>';
+ document.body.append(cv,tx);CW.cv=cv;CW.tx=tx;const c=cv.getContext('2d');c.scale(r,r);c.fillStyle=on?'#060608':'#ffffff';
+ const cells=[];for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)cells.push([x,y,(on?y/H:1-y/H)*.6+Math.random()*.4]);cells.sort((a,b)=>a[2]-b[2]);
+ const A=on?650:450,B=on?1300:0,C=on?750:450,t0=performance.now();let i=0,j=0,applied=false;if(on&&S.on)thump();
+ (function fr(t){if(CW.cv!==cv)return;const e=t-t0;
+  if(e<A){const to=Math.floor(cells.length*e/A);for(;i<to;i++)c.fillRect(cells[i][0],cells[i][1],P,P);if(Math.random()<.5)tick(.4)}
+  else{if(!applied){applied=true;c.fillRect(0,0,W,H);apply();if(on)tx.style.opacity=1}
+   if(e>A+B){tx.style.opacity=0;const k=Math.min(1,(e-A-B)/C),to=Math.floor(cells.length*k);for(;j<to;j++)c.clearRect(cells[j][0],cells[j][1],P,P);
+    if(k>=1){cv.remove();setTimeout(()=>tx.remove(),400);CW.cv=null;return}}}
+  CW.raf=requestAnimationFrame(fr)})(t0);
+}
+function thump(){const C=S.ctx;if(!C)return;const t=C.currentTime,o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(38,t+.9);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g);g.connect(S.out);g.connect(S.rev);o.start(t);o.stop(t+1.5)}
 const resolveSVG=s=>s.replace(/currentColor/g,css('--ink')).replace(/var\(--(\w+)\)/g,(m,v)=>css('--'+v)||'#000');
 async function pixelSVG(host,svg,anim){
  host.innerHTML=svg;if(RM||!anim)return;const el=host.querySelector('svg');if(!el)return;const W=host.clientWidth,H=Math.round(el.getBoundingClientRect().height);if(!W||!H)return;
@@ -726,19 +758,21 @@ let cur=-1;
 function setCh(i){if(i===cur)return;cur=i;
  document.querySelectorAll('.chap a').forEach(a=>a.classList.toggle('on',+a.dataset.i===i));
  const on=document.querySelector('.chap a.on');if(on){const n=$('chap');n.scrollTo({left:on.offsetLeft-n.clientWidth/2+on.clientWidth/2,behavior:RM?'auto':'smooth'})}
- const cold=!!CH[i].cold;if(cold!==document.body.classList.contains('cold')){document.body.classList.toggle('cold',cold);soundCold(cold);['ledger'].forEach(id=>{const e=$(id);e.style.display='none';void e.offsetHeight;e.style.display=''})}
+ const cold=!!CH[i].cold;if(cold!==(CW.target??document.body.classList.contains('cold'))){CW.target=cold;coldWipe(cold)}
  if(!mobile()){const lg=$('ledger');lg.innerHTML=ledgerHTML(i,true);lg.scrollTop=0;
   setTimeout(()=>{pixelSVG($('pxC'),causeBar(CH[i],CH[i].ph),1);pixelSVG($('pxT'),tile(CH[i].ter),1);pixelSVG($('pxW'),weather(i),1)},40)}
  L.target=i===0?0:CH[i].cum;if(i>0&&CH[i].lost)$('dscroll').scrollTop=0;
  miniShow(i);if(S.on&&CH[i].lost)twinkle(.05);
 }
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);if(el.tagName==='H2')pixelTitle(el);else dissolve(el,el.classList.contains('loss')?250:450)})},{rootMargin:'0px 0px -22% 0px',threshold:0});
-document.querySelectorAll('.step h2').forEach(h=>{if(!RM)h.classList.add('pxw');io.observe(h)});
-document.querySelectorAll('.step p,.step .loss').forEach(p=>{if(!RM&&p.closest('.mob')===null)p.classList.add('pxp');io.observe(p)});
+// reveal by scroll position (works inside embedded frames, where observer margins are ignored)
+const REV=[...document.querySelectorAll('.step h2,.step .loss,.step > p')];
+if(!RM)REV.forEach(el=>el.classList.add(el.tagName==='H2'?'pxw':'pxp'));
+function reveal(){const line=innerHeight*.8;REV.forEach(el=>{const top=el.getBoundingClientRect().top,inn=top<line;
+ if(el.tagName==='H2')pixelTitle(el,!inn);else dissolve(el,el.classList.contains('loss')?250:450,!inn)})}
 // the active chapter comes from the scroll position itself, so fast scrolls and the sources section never leave a stale state
 const steps=[...document.querySelectorAll('.step')];let scq=false;
 function syncCh(){scq=false;const mid=innerHeight*.45;let a=-1;for(const s of steps){if(s.getBoundingClientRect().top<=mid)a=+s.dataset.i;else break}
- if(a<0){if(document.body.classList.contains('cold')){document.body.classList.remove('cold');soundCold(false)}return}setCh(a)}
+ reveal();if(a<0){if(CW.target){CW.target=false;coldWipe(false)}return}setCh(a)}
 addEventListener('scroll',()=>{if(!scq){scq=true;requestAnimationFrame(syncCh)}},{passive:true});
 function goCh(i){const s=$('ch'+i);if(s)s.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
 function view(v){
@@ -764,7 +798,7 @@ setTh();
 try{initMain()}catch(err){console.error(err);G.ok=false}
 try{initMini()}catch(err){console.error(err)}
 drawLeft();
-document.fonts.ready.then(()=>{pixelTitle($('htitle'));drawLeft()});
+document.fonts.ready.then(()=>{pixelTitle($('htitle'));drawLeft();reveal()});
 }
 </script>
 </body>
