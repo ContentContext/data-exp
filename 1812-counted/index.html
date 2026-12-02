@@ -31,8 +31,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .bar{display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px);flex-wrap:wrap}
 .brand{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;font-size:21px;margin-right:auto;white-space:nowrap}
 .views{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#snd{border-color:var(--note);color:var(--note);position:relative}
-#snd[aria-pressed=true]{background:var(--note);color:#fff}
+.views .pxb{border:0;background:transparent;position:relative;overflow:hidden;padding:0 14px}
+.views .pxb:hover{background:transparent;color:var(--ink)}
+.pxb canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pxb b{position:relative;z-index:1;font-weight:400;transition:color .15s}
+.pxb.on b,.views .pxb[aria-pressed=true] b{color:var(--bg)}
+.views .pxb[aria-pressed=true]{background:var(--ink)}
+#snd{border:0;background:transparent;color:var(--ink);position:relative;padding:0 10px;display:flex;align-items:center}
+#snd:hover{background:transparent;color:var(--ink)}
+#snd svg{display:block}
+#snd .sl{stroke-dasharray:31;stroke-dashoffset:0;transition:stroke-dashoffset .35s ease}
+#snd .wv{opacity:.3;transition:opacity .35s}
+#snd[aria-pressed=true] .sl,#snd:hover .sl{stroke-dashoffset:31}
+#snd[aria-pressed=true] .wv,#snd:hover .wv{opacity:1}
+#snd[aria-pressed=true]:hover .sl{stroke-dashoffset:0}
+#snd[aria-pressed=true]:hover .wv{opacity:.3}
 .hint{position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;pointer-events:none;transition:opacity .4s}
 .chap{display:flex;overflow-x:auto;border-top:1px solid var(--hair);scrollbar-width:thin}
 .chap a{flex:none;padding:9px 14px;font-size:14px;text-decoration:none;border-right:1px solid var(--hair);white-space:nowrap}
@@ -97,9 +110,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .ov{position:fixed;inset:var(--th,104px) 0 0 0;z-index:30;background:#fff;color:#0a0a0a;display:none}
 .ov.on{display:block}
 #o3dStage{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
-.ctl{position:absolute;left:16px;bottom:16px;right:16px;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #0a0a0a;padding:8px 12px}
+.ctl{position:absolute;left:16px;bottom:16px;right:16px;display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #0a0a0a;padding:8px 12px}
 .ctl label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
-.ctl input[type=range]{width:min(340px,58vw);accent-color:#8f00ff}
+.ctl input[type=range]{width:min(240px,40vw);accent-color:#8f00ff}
 .ctl button{color:#0a0a0a;background:#fff;border-color:#0a0a0a}.ctl button:hover{background:#0a0a0a;color:#fff}.ctl button[aria-pressed=true]{background:#0a0a0a;color:#fff}
 .l3.k{font:500 13px/1 "Public Sans",sans-serif;font-style:normal;background:#0a0a0a;color:#fff;padding:4px 6px}.l3.k span{color:#ff8fd6;margin-left:4px}
 .ov .key{top:16px;bottom:auto;left:16px;right:auto}
@@ -115,6 +128,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .tleg button[data-c] canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tleg button[data-c] b{position:relative;z-index:1;font-weight:400;display:flex;align-items:center;transition:color .15s}
 .tleg button[data-c].on b{color:#fff}
+.ctl input[type=radio],.ctl input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1.5px solid #0a0a0a;border-radius:50%;margin:0;display:inline-grid;place-content:center;cursor:pointer;background:#fff;flex:none}
+.ctl input[type=radio]::before,.ctl input[type=checkbox]::before{content:'';width:8px;height:8px;border-radius:50%;background:#0a0a0a;transform:scale(0);transition:transform .18s ease}
+.ctl input:checked::before{transform:scale(1)}
+.ctl input:disabled{opacity:.3;cursor:default}.ctl label:has(input:disabled){color:#9a9a9a}
+.ctl .sep{width:1px;align-self:stretch;background:#d0d0d0;margin:6px 4px}
+.ctl .tl{border:0;background:none;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;min-height:44px;color:#0a0a0a}
+.ctl .tl:hover{background:none;color:#8f00ff}
 .tleg .bk{margin-top:8px;justify-content:center}
 @media(max-width:900px){
  .bar{gap:6px}.views button{min-height:40px;padding:0 10px;font-size:14px}.hint{display:none}
@@ -140,10 +160,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="bar">
     <div class="brand">1812, counted</div>
     <div class="views" role="group" aria-label="Views">
-      <button id="vStory" aria-pressed="true">Story</button>
-      <button id="v3d" aria-pressed="false">3D map</button>
-      <button id="vDead" aria-pressed="false">Death toll</button>
-      <button id="snd" aria-pressed="false">Sound: off<span class="hint" id="hint">Best with sound on</span></button>
+      <button id="vStory" class="pxb" aria-pressed="true"><canvas></canvas><b>Story</b></button>
+      <button id="v3d" class="pxb" aria-pressed="false"><canvas></canvas><b>3D map</b></button>
+      <button id="vDead" class="pxb" aria-pressed="false"><canvas></canvas><b>Death toll</b></button>
+      <button id="snd" aria-pressed="false" aria-label="Sound is off. Turn sound on"><svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="wv" d="M18 8.5q2.5 3.5 0 7M21 5.5q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line class="sl" x1="3" y1="2" x2="25" y2="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="hint" id="hint">Best with sound on</span></button>
     </div>
   </div>
   <nav class="chap" id="chap" aria-label="Chapters"></nav>
@@ -177,14 +197,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="coord" id="coord"></div>
   <div class="ctl">
     <label>Timeline <input type="range" id="t3d" min="1" max="23" value="23" aria-label="Timeline, leg by leg"></label>
-    <span id="tlab" style="min-width:12em;font-size:14px"></span>
-    <span role="group" aria-label="Block height" style="display:flex;gap:0"><button id="mLost" aria-pressed="true">Height: men lost</button><button id="mKeep" aria-pressed="false" style="border-left:0">Men still marching</button></span>
+    <span id="tlab" style="min-width:8.5em;font-size:14px"></span>
+    <span class="sep"></span><label><input type="radio" name="hmode" id="mLost" checked> Men lost</label><label><input type="radio" name="hmode" id="mKeep"> Total men at the beginning</label><span class="sep"></span>
     <label><input type="checkbox" id="cCause" checked> Split by cause</label>
     <label><input type="checkbox" id="cAdv" checked> To Moscow</label>
     <label><input type="checkbox" id="cRet" checked> Back</label>
     <label><input type="checkbox" id="cLab" checked> Places</label>
-    <button id="reset">Reset view</button>
-    <button class="back">Back to story</button>
+    <button id="reset" class="tl" style="margin-left:auto">Reset view</button>
+    <button class="back tl">Back to story</button>
   </div>
 </section>
 
@@ -343,7 +363,7 @@ function tick(level=1){const C=S.ctx;if(!S.on||!C)return;const now=performance.n
  const g=C.createGain();g.gain.setValueAtTime(.07*level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.035);s.connect(f);f.connect(g);g.connect(S.out);g.connect(S.rev);s.start(t,Math.random());s.stop(t+.05)}
 function soundCold(on){if(!S.ctx)return;const t=S.ctx.currentTime;S.wind.gain.setTargetAtTime(on?.05:.006,t,1.2);S.lp.frequency.setTargetAtTime(on?260:520,t,1.5)}
 function toggleSound(){if(!S.ctx)initAudio();S.on=!S.on;S.ctx.resume();S.master.gain.setTargetAtTime(S.on?.9:0,S.ctx.currentTime,.4);
- $('snd').firstChild.textContent=S.on?'Sound: on':'Sound: off';$('snd').setAttribute('aria-pressed',String(S.on));$('hint').style.opacity=0;if(S.on){twinkle(.04);soundCold(document.body.classList.contains('cold'))}}
+ $('snd').setAttribute('aria-label',S.on?'Sound is on. Turn sound off':'Sound is off. Turn sound on');$('snd').setAttribute('aria-pressed',String(S.on));$('hint').style.opacity=0;if(S.on){twinkle(.04);soundCold(document.body.classList.contains('cold'))}}
 $('snd').addEventListener('click',toggleSound);
 setTimeout(()=>{$('hint').style.opacity=0},9000);
 let scrAcc=0,lastY=scrollY;addEventListener('scroll',()=>{scrAcc+=Math.abs(scrollY-lastY);lastY=scrollY;if(scrAcc>110){scrAcc=0;tick(.35)}},{passive:true});
@@ -609,15 +629,16 @@ const T={sel:new Set(),map:null,count:TOTAL,keep:null,fadeA:1,noLabels:false,raf
 function tOpts(){return {x0:22,x1:mobile()?22:340,top:24,newest:false,space:$('tspace'),ink:'#0a0a0a',bg:'#fff',map:T.map,keep:T.keep,fadeA:T.fadeA,noLabels:T.noLabels}}
 function drawToll(){paintDots($('tcv'),$('tscroll'),T.count,tOpts())}
 // selected cause buttons fill black from the bottom up in pixel steps
-function pixFill(btn,on){
- const cv=btn.querySelector('canvas'),W=btn.clientWidth,H=btn.clientHeight,r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;const c=cv.getContext('2d');c.scale(r,r);c.fillStyle='#0a0a0a';
- const P=4,cells=[];for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)cells.push([x,y,(1-(y+P)/H)*.72+Math.random()*.28]);
- cancelAnimationFrame(btn._raf);const t0=performance.now(),dur=RM?0:460;let flipped=false;
- (function fr(t){const k=dur?Math.min(1,(t-t0)/dur):1;c.clearRect(0,0,W,H);
-  for(const [x,y,th] of cells){if(on?th<k:th<1-k)c.fillRect(x,y,P,P)}
-  if(!flipped&&k>=.45){flipped=true;btn.classList.toggle('on',on)}
-  if(k<1)btn._raf=requestAnimationFrame(fr);else{btn.classList.toggle('on',on);if(on){c.fillRect(0,0,W,H)}}})(t0);
+function pixFill(btn,on,col='#0a0a0a'){
+ const cv=btn.querySelector('canvas'),W=btn.clientWidth,H=btn.clientHeight,r=devicePixelRatio||1;if(!W||!H)return;
+ if(btn._W!==W||btn._H!==H){cv.width=W*r;cv.height=H*r;btn._W=W;btn._H=H;const P=4,cells=[];for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)cells.push([x,y,(1-(y+P)/H)*.72+Math.random()*.28]);btn._cells=cells}
+ const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.fillStyle=col;if(btn._k==null)btn._k=0;
+ cancelAnimationFrame(btn._raf);const dur=RM?1:460,target=on?1:0;let last=performance.now();
+ (function fr(t){const dt=t-last;last=t;btn._k=on?Math.min(1,btn._k+dt/dur):Math.max(0,btn._k-dt/dur);if(RM)btn._k=target;const k=btn._k;
+  c.clearRect(0,0,W,H);if(k>=1)c.fillRect(0,0,W,H);else for(const [x,y,th] of btn._cells)if(th<k)c.fillRect(x,y,4,4);
+  btn.classList.toggle('on',k>=.45);if(k!==target)btn._raf=requestAnimationFrame(fr)})(last);
 }
+document.querySelectorAll('.views .pxb').forEach(b=>{b.addEventListener('mouseenter',()=>{if(b.getAttribute('aria-pressed')!=='true')pixFill(b,true,css('--ink'))});b.addEventListener('mouseleave',()=>pixFill(b,false,css('--ink')))});
 function buildMap(sel){if(!sel.size)return null;let n=0;for(let i=0;i<TOTAL;i++)if(sel.has(DCAU[i]))n++;const m=new Uint32Array(n);n=0;for(let i=0;i<TOTAL;i++)if(sel.has(DCAU[i]))m[n++]=i;return m}
 function setFilter(sel){
  cancelAnimationFrame(T.raf);const next=buildMap(sel),N=next?next.length:TOTAL;
@@ -736,9 +757,9 @@ function applyLegs(n){if(!M)return;const a=$('cAdv').checked,r=$('cRet').checked
  M.w.root.traverse(o=>{if(o.isMesh&&o.userData.single)o.material=split?o.userData.cause:o.userData.single});M.labels=$('cLab').checked;
  $('tlab').textContent=n>=LEGS.length?'Whole campaign':(LEGS[n-1].ph==='s'?'In Moscow':`Up to ${LEGS[n-1].b}, ${dstr(LEGS[n-1].d1)}`)}
 ['t3d','cAdv','cRet','cCause','cLab'].forEach(id=>$(id).addEventListener('input',()=>applyLegs(+$('t3d').value)));
-function setMode(m){if(!M)return;M.mode=m;$('mLost').setAttribute('aria-pressed',String(m==='lost'));$('mKeep').setAttribute('aria-pressed',String(m==='keep'));
+function setMode(m){if(!M)return;M.mode=m;$('mLost').checked=m==='lost';$('mKeep').checked=m==='keep';
  $('key2').innerHTML=m==='keep'?keepKey:keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to orbit, scroll to zoom, click a block to read its chapter.</div>';applyLegs(+$('t3d').value);if(S.on)tick(.6)}
-$('mLost').addEventListener('click',()=>setMode('lost'));$('mKeep').addEventListener('click',()=>setMode('keep'));
+$('mLost').addEventListener('change',()=>setMode('lost'));$('mKeep').addEventListener('change',()=>setMode('keep'));
 const camHome=()=>{M.cam.position.set(-16,96,150);M.ctl.target.set(0,12,-2)};$('reset').addEventListener('click',()=>{if(M)camHome()});
 // mini window
 function initMini(){
