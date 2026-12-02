@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #snd .sl{stroke-dasharray:31;stroke-dashoffset:0;transition:stroke-dashoffset .35s ease}
 #snd .wv{stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .4s ease,opacity .3s}
 #snd .wv2{transition-delay:.12s}
-#snd[aria-pressed=true] .sl,#snd:hover .sl{stroke-dashoffset:31}
+#snd[aria-pressed=true] .sl,#snd:not(.just):hover .sl{stroke-dashoffset:31}
 #snd[aria-pressed=true] .wv{stroke-dashoffset:0}
 #snd[aria-pressed=true]:not(.just):hover .sl{stroke-dashoffset:0}
 #snd[aria-pressed=true]:not(.just):hover .wv{opacity:.3}
@@ -137,6 +137,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .ctl .tl{border:0;background:none;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;min-height:44px;color:#0a0a0a}
 .ctl .tl:hover{background:none;color:#8f00ff}
 .tleg .bk{margin-top:8px;justify-content:center}
+.tleg button:disabled{color:#b5b5b5;border-color:#d6d6d6;cursor:default}.tleg button:disabled:hover{background:#fff;color:#b5b5b5}
 @media(max-width:900px){
  .bar{gap:6px}.views button{min-height:40px;padding:0 10px;font-size:14px}.hint{display:none}
  .grid{grid-template-columns:minmax(0,1fr)}
@@ -212,7 +213,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <section class="ov" id="odead" aria-label="Every man lost, one dot each">
   <div id="tscroll"><div id="tspace"></div></div>
   <canvas id="tcv"></canvas>
-  <div class="tleg"><div class="n" id="ttot"></div><div class="lab" id="tsub">men lost from Minard's main column, June to December 1812, one dot each, in order</div><div class="lab" style="margin-top:8px">Show only (choose one or more):</div><div id="tcauses" style="margin-top:4px"></div><button id="tall" style="visibility:hidden;justify-content:center">Show everyone</button><button class="back bk">Back to story</button></div>
+  <div class="tleg"><div class="n" id="ttot"></div><div class="lab" id="tsub">men lost from Minard's main column, June to December 1812, one dot each, in order</div><div class="lab" style="margin-top:8px">Show only (choose one or more):</div><div id="tcauses" style="margin-top:4px"></div><button id="tall" disabled style="justify-content:center">Show everyone</button><button class="back bk">Back to story</button></div>
 </section>
 <div id="tip" role="status"></div>
 
@@ -632,11 +633,11 @@ function drawToll(){paintDots($('tcv'),$('tscroll'),T.count,tOpts())}
 // selected cause buttons fill black from the bottom up in pixel steps
 function pixFill(btn,on,col='#0a0a0a'){
  const cv=btn.querySelector('canvas'),W=btn.clientWidth,H=btn.clientHeight,r=devicePixelRatio||1;if(!W||!H)return;
- if(btn._W!==W||btn._H!==H){cv.width=W*r;cv.height=H*r;btn._W=W;btn._H=H;const P=4,cells=[];for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)cells.push([x,y,(1-(y+P)/H)*.72+Math.random()*.28]);btn._cells=cells}
+ if(btn._W!==W||btn._H!==H){cv.width=W*r;cv.height=H*r;btn._W=W;btn._H=H;const P=4,cells=[];for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)cells.push([x,y,Math.max(.001,(1-(y+P)/H)*.72+Math.random()*.28)]);btn._cells=cells}
  const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.fillStyle=col;if(btn._k==null)btn._k=0;
  cancelAnimationFrame(btn._raf);const dur=RM?1:460,target=on?1:0;let last=performance.now();
  (function fr(t){const dt=t-last;last=t;btn._k=on?Math.min(1,btn._k+dt/dur):Math.max(0,btn._k-dt/dur);if(RM)btn._k=target;const k=btn._k;
-  c.clearRect(0,0,W,H);if(k>=1)c.fillRect(0,0,W,H);else for(const [x,y,th] of btn._cells)if(th<k)c.fillRect(x,y,4,4);
+  c.clearRect(0,0,W,H);if(k>=1)c.fillRect(0,0,W,H);else if(k>0)for(const [x,y,th] of btn._cells)if(th<k)c.fillRect(x,y,4,4);
   btn.classList.toggle('on',k>=.45);if(k!==target)btn._raf=requestAnimationFrame(fr)})(last);
 }
 document.querySelectorAll('.views .pxb').forEach(b=>{b.addEventListener('mouseenter',()=>{if(b.getAttribute('aria-pressed')!=='true')pixFill(b,true,css('--ink'))});b.addEventListener('mouseleave',()=>pixFill(b,false,css('--ink')))});
@@ -644,7 +645,7 @@ function buildMap(sel){if(!sel.size)return null;let n=0;for(let i=0;i<TOTAL;i++)
 function setFilter(sel){
  cancelAnimationFrame(T.raf);const next=buildMap(sel),N=next?next.length:TOTAL;
  document.querySelectorAll('#tcauses button').forEach(x=>{const on=sel.has(+x.dataset.c);if(String(on)!==x.getAttribute('aria-pressed')){x.setAttribute('aria-pressed',String(on));pixFill(x,on)}});
- $('tall').style.visibility=sel.size?'visible':'hidden';
+ $('tall').disabled=!sel.size;
  $('ttot').textContent=fmt(N);$('tsub').textContent=sel.size?`of ${fmt(TOTAL)} men lost: ${[...sel].sort().map(k=>['battle','disease and cold','prisoners','deserted or left'][k]).join(' + ')}`:"men lost from Minard's main column, June to December 1812, one dot each, in order";
  const t0=performance.now(),F=RM?0:380,G=RM?0:1100;
  // phase 1: dots that are filtered out fade away in place
