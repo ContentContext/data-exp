@@ -94,7 +94,23 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .loss small{display:block;font:14px/1.4 "Public Sans",sans-serif;color:var(--mute);margin-top:6px}
 .cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .mob{display:none}
-.pxw{color:transparent!important}.pxp{opacity:0}
+.pxw{color:transparent!important}
+.ta-sway,.ta-flk,.ta-wave,.ta-spin,.ta-pud,.ta-smk{transform-box:fill-box}
+.ta-sway{transform-origin:50% 100%;animation:taSway 3.4s ease-in-out infinite alternate}@keyframes taSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.ta-flk{transform-origin:50% 100%;animation:taFlk .9s ease-in-out infinite alternate}@keyframes taFlk{0%{transform:scale(1,1)}50%{transform:scale(.86,1.14)}100%{transform:scale(1.08,.9)}}
+.ta-smk{animation:taSmk 4.4s linear infinite}@keyframes taSmk{0%{transform:translate(0,6px);opacity:0}25%{opacity:1}100%{transform:translate(7px,-20px);opacity:0}}
+.ta-rip{animation:taRip 2.4s ease-in-out infinite alternate}@keyframes taRip{from{transform:translate(-3px,1.5px)}to{transform:translate(3px,-1.5px)}}
+.ta-march{animation:taMarch 1.1s linear infinite}@keyframes taMarch{to{stroke-dashoffset:-18}}
+.ta-fall{animation:taFall 3s linear infinite}@keyframes taFall{0%{transform:translate(0,-12px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(3px,16px);opacity:0}}
+.ta-rain{animation:taRain .7s linear infinite}@keyframes taRain{0%{transform:translate(3px,-10px);opacity:0}30%{opacity:1}100%{transform:translate(-3px,10px);opacity:0}}
+.ta-wave{transform-origin:0 50%;animation:taWave .8s ease-in-out infinite alternate}@keyframes taWave{from{transform:scaleX(1) skewY(-6deg)}to{transform:scaleX(.82) skewY(6deg)}}
+.ta-spin{transform-origin:center;animation:taSpin 16s linear infinite}@keyframes taSpin{to{transform:rotate(360deg)}}
+.ta-pud{transform-origin:center;animation:taPud 2.8s ease-in-out infinite alternate}@keyframes taPud{from{transform:scale(1)}to{transform:scale(1.08,1.14)}}
+.ta-bob{animation:taBob 2.6s ease-in-out infinite alternate}@keyframes taBob{from{transform:translateY(-1.6px)}to{transform:translateY(1.6px)}}
+.ta-drift{animation:taDrift 6s linear infinite}@keyframes taDrift{0%{transform:translate(-10px,-5px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translate(12px,6px);opacity:0}}
+.ta-tw{animation:taTw 2.6s ease-in-out infinite alternate}@keyframes taTw{from{opacity:1}to{opacity:.15}}
+.ta-trace{stroke-dasharray:240;animation:taTrace 4s ease-in-out infinite}@keyframes taTrace{0%{stroke-dashoffset:240}60%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){[class*="ta-"]{animation:none!important}}.pxp{opacity:0}
 .src{max-width:640px;margin:0 auto;padding:8vh 0 14vh;font-size:15px}
 .src h2{font-size:32px;margin-bottom:12px}
 .src ol{padding-left:20px}.src li{margin:4px 0}
@@ -110,6 +126,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 /* overlays */
 .ov{position:fixed;inset:var(--th,104px) 0 0 0;z-index:30;background:#fff;color:#0a0a0a;display:none}
 .ov.on{display:block}
+#o2d{overflow:auto;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23d6d6d6'/%3E%3C/svg%3E")}
+.m2wrap{max-width:1520px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 48px}
+.m2l{display:inline-block;background:#8f00ff;color:#fff;padding:7px 14px;font-size:14px;margin-bottom:12px}
+.m2h{font-size:clamp(26px,2.6vw,40px);max-width:30ch;margin-bottom:12px}
+.m2p{max-width:78ch;margin:0 0 16px}
+.m2scroll{overflow-x:auto;margin:8px 0 14px}
+#m2 svg{min-width:980px;width:100%;height:auto;display:block}
+.tl2{border:0;background:none;padding:0 2px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;min-height:44px;color:#0a0a0a}
+.tl2:hover{background:none;color:#8f00ff}
 #o3dStage{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
 .ctl{position:absolute;left:16px;bottom:16px;right:16px;display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #0a0a0a;padding:8px 12px}
 .ctl label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
@@ -163,6 +188,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="brand">1812, counted</div>
     <div class="views" role="group" aria-label="Views">
       <button id="vStory" class="pxb" aria-pressed="true"><canvas></canvas><b>Story</b></button>
+      <button id="v2d" class="pxb" aria-pressed="false"><canvas></canvas><b>2D map</b></button>
       <button id="v3d" class="pxb" aria-pressed="false"><canvas></canvas><b>3D map</b></button>
       <button id="vDead" class="pxb" aria-pressed="false"><canvas></canvas><b>Death toll</b></button>
       <button id="snd" aria-pressed="false" aria-label="Sound is off. Turn sound on"><svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="wv" d="M18 8.5q2.5 3.5 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="wv wv2" d="M21 5.5q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line class="sl" x1="3" y1="2" x2="25" y2="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -177,7 +203,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="lab hl">Charles Joseph Minard, Paris, 1869 Reimagined</div>
     <h1 id="htitle">The march to Moscow, counted</h1>
     <p>In June 1812 a column of 422,000 men crossed the Niemen. Six months later about 4,000 crossed back. Every block here is a stretch of road; every dot further down is one man who did not return to it.</p>
-    <div class="row"><button id="begin">Begin the story</button><button data-go="3d">Explore the map</button><button data-go="dead">See every man lost</button></div>
+    <div class="row"><button id="begin">Begin the story</button><button data-go="2d">Minard's map, redrawn</button><button data-go="3d">Explore the map</button><button data-go="dead">See every man lost</button></div>
   </div>
   <div class="key" id="key1"></div>
 </section>
@@ -193,6 +219,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <aside class="right" id="ledger" aria-label="Facts and data for this chapter"></aside>
 </div>
 
+<section class="ov" id="o2d" aria-label="Minard's map, redrawn in two dimensions">
+  <div class="m2wrap">
+    <div class="lab m2l">Charles Joseph Minard, Paris, 1869 · Redrawn</div>
+    <h2 class="m2h">Figurative map of the successive losses in men of the French army in the Russian campaign, 1812–1813</h2>
+    <p class="m2p">The thickness of the band is the number of men still in the main column. <span class="sw" style="background:#8f00ff"></span>Purple marks the march to Moscow, <span class="sw" style="background:#00c2ff"></span>blue the retreat, and the paler bands the northern corps that left at the start and rejoined at Bobr. Below, Minard's thermometer readings for the retreat, tied to where they were taken.</p>
+    <div class="m2scroll"><div id="m2" class="px"></div></div>
+    <p class="m2p" style="color:#6f6f6f;font-size:14px">Redrawn from Minard's 1869 figures. Positions are the modern locations of the places he names; dates and distances are approximate. Hover the band or the thermometer for numbers.</p>
+    <div style="display:flex;gap:18px;flex-wrap:wrap"><button class="tl2" data-go="3d">See it in 3D</button><button class="tl2 back">Back to story</button></div>
+  </div>
+</section>
 <section class="ov" id="o3d" aria-label="Explore the 3D map">
   <div id="o3dStage"></div>
   <div class="key" id="key2"></div>
@@ -472,7 +508,7 @@ function tile(ter){
  const tree=(x,y,h=30,sn)=>{const b=P(x,y),w=h*.32;let g=`<line x1="${b[0]}" y1="${b[1]}" x2="${b[0]}" y2="${b[1]-h*.25}" stroke="${ink}" stroke-width="1.6"/>`;
   [[.2,1],[.55,.75]].forEach(([o,k])=>{const y0=b[1]-h*o,top=b[1]-h,ww=w*k;g+=pl([[b[0]-ww,y0],[b[0]+ww,y0],[b[0],top]],pa)+pl([[b[0],y0],[b[0]+ww,y0],[b[0],top]],HT)});
   if(sn)g+=pl([[b[0]-w*.4,b[1]-h*.78],[b[0]+w*.4,b[1]-h*.78],[b[0],b[1]-h]],pa);
-  g=`<ellipse cx="${b[0]+5}" cy="${b[1]+1}" rx="${w*.9}" ry="${w*.35}" fill="${ink}" fill-opacity=".12"/>`+g;add(x+y,g)};
+  g=`<ellipse cx="${b[0]+5}" cy="${b[1]+1}" rx="${w*.9}" ry="${w*.35}" fill="${ink}" fill-opacity=".12"/><g class="ta-sway" style="animation-delay:-${(rnd()*3).toFixed(2)}s">`+g+'</g>';add(x+y,g)};
  const house=(x,y,w,d,h,r,fire,dome)=>{const A=P(x-w,y-d),B=P(x+w,y-d),C=P(x+w,y+d),Dd=P(x-w,y+d),u=(p,z)=>[p[0],p[1]-z];
   let g=pl([Dd,C,u(C,h),u(Dd,h)],pa)+pl([C,B,u(B,h),u(C,h)],HT);
   // windows
@@ -484,13 +520,13 @@ function tile(ter){
    `<path d="M${t[0]},${t[1]-36} C${t[0]+3},${t[1]-26} ${t[0]+dw*.7},${t[1]-24} ${t[0]+dw*.55},${t[1]-10} L${t[0]},${t[1]-10}Z" fill="${HT}"/><line x1="${t[0]}" y1="${t[1]-36}" x2="${t[0]}" y2="${t[1]-44}" stroke="${ink}" stroke-width="1.3"/><line x1="${t[0]-3}" y1="${t[1]-41}" x2="${t[0]+3}" y2="${t[1]-41}" stroke="${ink}" stroke-width="1.3"/>`}
   if(fire){const t=P(x,y,h+(r||0));g+=flame(t[0],t[1]+2,14)+smoke(t[0]+4,t[1]-12)}
   add(x+y+.01,g)};
- const flame=(x,y,h)=>`<path d="M${x-7},${y} C${x-9},${y-h*.6} ${x-2},${y-h*.6} ${x-1},${y-h} C${x+3},${y-h*.55} ${x+9},${y-h*.6} ${x+7},${y} Z" fill="#ff1fa9" stroke="${ink}" stroke-width=".9"/><path d="M${x-3},${y} C${x-4},${y-h*.4} ${x},${y-h*.45} ${x},${y-h*.65} C${x+2},${y-h*.4} ${x+4},${y-h*.35} ${x+3},${y} Z" fill="#ff7a00"/>`;
- const smoke=(x,y)=>[[0,0,7],[6,-11,9],[1,-24,11],[9,-38,12]].map(([dx,dy,r])=>`<circle cx="${x+dx}" cy="${y+dy}" r="${r}" fill="${mu}" fill-opacity=".22"/>`).join('');
+ const flame=(x,y,h)=>`<g class="ta-flk" style="animation-delay:-${(rnd()).toFixed(2)}s"><path d="M${x-7},${y} C${x-9},${y-h*.6} ${x-2},${y-h*.6} ${x-1},${y-h} C${x+3},${y-h*.55} ${x+9},${y-h*.6} ${x+7},${y} Z" fill="#ff1fa9" stroke="${ink}" stroke-width=".9"/><path d="M${x-3},${y} C${x-4},${y-h*.4} ${x},${y-h*.45} ${x},${y-h*.65} C${x+2},${y-h*.4} ${x+4},${y-h*.35} ${x+3},${y} Z" fill="#ff7a00"/></g>`;
+ const smoke=(x,y)=>[[0,0,7],[6,-11,9],[1,-24,11],[9,-38,12]].map(([dx,dy,r],i)=>`<circle class="ta-smk" style="animation-delay:-${i*1.1}s" cx="${x+dx}" cy="${y+dy}" r="${r}" fill="${mu}" fill-opacity=".22"/>`).join('');
  const river=(y0,y1,ice)=>{const wat=ice?'#dff6ff':'#00c2ff';back+=pl([P(-1,y0,.5),P(1,y0,.5),P(1,y1,.5),P(-1,y1,.5)],wat);
   back+=pl([P(1,y0),P(1,y1),dn(P(1,y1)).map((v,i)=>i?v-T*.35:v),dn(P(1,y0)).map((v,i)=>i?v-T*.35:v)],wat);
-  for(let i=0;i<9;i++){const x=-.9+rnd()*1.8,y=y0+.04+rnd()*(y1-y0-.08);back+=ice?ln(P(x,y),P(x+.08,y+.05),`stroke-width=".8"`)+ln(P(x+.08,y+.05),P(x+.05,y+.11),`stroke-width=".8"`):`<line x1="${P(x,y)[0]}" y1="${P(x,y)[1]}" x2="${P(x+.14,y)[0]}" y2="${P(x+.14,y)[1]}" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`}};
- const route=(y=.68)=>{front+=`<polyline points="${pts([P(-1,y,1),P(-.3,y-.04,1),P(.4,y+.03,1),P(1,y,1)])}" fill="none" stroke="#ff1fa9" stroke-width="2" stroke-dasharray="5 4"/>`};
- const snowfall=n=>{for(let i=0;i<n;i++){const x=12+rnd()*(W-24),y=4+rnd()*(H*.62);front+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="2.2" height="2.2" fill="${ink}" fill-opacity="${(.35+rnd()*.6).toFixed(2)}"/>`}};
+  for(let i=0;i<9;i++){const x=-.9+rnd()*1.8,y=y0+.04+rnd()*(y1-y0-.08);back+=ice?ln(P(x,y),P(x+.08,y+.05),`stroke-width=".8"`)+ln(P(x+.08,y+.05),P(x+.05,y+.11),`stroke-width=".8"`):`<line x1="${P(x,y)[0]}" y1="${P(x,y)[1]}" x2="${P(x+.14,y)[0]}" y2="${P(x+.14,y)[1]}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" class="ta-rip" style="animation-delay:-${(rnd()*2.4).toFixed(2)}s"/>`}};
+ const route=(y=.68)=>{front+=`<polyline points="${pts([P(-1,y,1),P(-.3,y-.04,1),P(.4,y+.03,1),P(1,y,1)])}" fill="none" stroke="#ff1fa9" stroke-width="2" stroke-dasharray="5 4" class="ta-march"/>`};
+ const snowfall=n=>{for(let i=0;i<n;i++){const x=12+rnd()*(W-24),y=4+rnd()*(H*.62);front+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="2.2" height="2.2" fill="${ink}" fill-opacity="${(.35+rnd()*.6).toFixed(2)}" class="ta-fall" style="animation-duration:${(2.6+rnd()*2.4).toFixed(2)}s;animation-delay:-${(rnd()*4).toFixed(2)}s"/>`}};
  const drift=(x,y,w)=>{const b=P(x,y);add(x+y-.2,`<path d="M${b[0]-w},${b[1]} Q${b[0]-w*.3},${b[1]-9} ${b[0]},${b[1]-5} T${b[0]+w},${b[1]}" fill="${pa}" stroke="${ink}" stroke-width="1"/>`)};
  const fire=(x,y)=>{const b=P(x,y);add(x+y,`<ellipse cx="${b[0]}" cy="${b[1]}" rx="11" ry="5" fill="${mu}" fill-opacity=".3" stroke="${ink}" stroke-width=".8"/>`+flame(b[0],b[1],16)+smoke(b[0]+3,b[1]-20))};
  // terrain recipes
@@ -498,16 +534,16 @@ function tile(ter){
   back+=pl([P(-.95,-.05,1),P(.95,.08,1),P(.95,.12,1),P(-.95,.42,1)],'#8f00ff');
   back+=pl([P(-.95,.5,1),P(.95,.2,1),P(.95,.23,1),P(-.95,.52,1)],'#0a0a0a');
   for(let i=0;i<5;i++){const x=-.8+i*.4;back+=`<text x="${P(x,.75)[0]}" y="${P(x,.75)[1]}" font-size="10" fill="${ink}" text-anchor="middle">${[0,-9,-21,-20,-30][i]}°</text>`}
-  back+=`<polyline points="${pts([P(-.8,.68),P(-.4,.8),P(0,.92),P(.4,.9),P(.8,1)])}" fill="none" stroke="#00c2ff" stroke-width="1.6"/>`}
+  back+=`<polyline class="ta-trace" points="${pts([P(-.8,.68),P(-.4,.8),P(0,.92),P(.4,.9),P(.8,1)])}" fill="none" stroke="#00c2ff" stroke-width="1.6"/>`}
  if(ter==='pontoon'||ter==='iceriver'){const ice=ter==='iceriver';river(-.3,.12,ice);
-  [-.55,.05,.6].forEach(x=>{if(!ice||x>0){add(x-.1,pl([P(x,-.45,4),P(x+.12,-.45,4),P(x+.12,.3,4),P(x,.3,4)],pa)+[ -.2,0].map(y=>{const b=P(x+.06,y);return `<ellipse cx="${b[0]}" cy="${b[1]+1}" rx="9" ry="4" fill="${pa}" stroke="${ink}"/>`}).join(''))}});
+  [-.55,.05,.6].forEach(x=>{if(!ice||x>0){add(x-.1,`<g class="ta-bob" style="animation-delay:-${(rnd()*2.6).toFixed(2)}s">`+pl([P(x,-.45,4),P(x+.12,-.45,4),P(x+.12,.3,4),P(x,.3,4)],pa)+[ -.2,0].map(y=>{const b=P(x+.06,y);return `<ellipse cx="${b[0]}" cy="${b[1]+1}" rx="9" ry="4" fill="${pa}" stroke="${ink}"/>`}).join('')+'</g>')}});
   [[-.7,-.75],[-.3,-.8],[.4,-.7],[.75,-.55],[-.8,.5],[.7,.45]].forEach(([x,y])=>tree(x,y,24,ice));
   if(ice){snowfall(40);drift(-.4,.5,22);drift(.3,.85,18)}route(.7)}
  if(ter==='forest'){[[-.75,-.6],[-.4,-.8],[-.1,-.55],[.3,-.75],[.65,-.45],[.8,-.1],[-.75,.0],[-.45,-.2],[.45,-.1],[.1,.1],[-.55,.35],[.75,.3]].forEach(([x,y])=>tree(x,y,26+rnd()*12));
   // marsh
   back+=`<ellipse cx="${P(.1,.35)[0]}" cy="${P(.1,.35)[1]}" rx="38" ry="12" fill="#c2eeff" stroke="${ink}"/>`;for(let i=0;i<6;i++){const b=P(-.05+i*.06,.35);back+=`<path d="M${b[0]},${b[1]} l-2,-8 M${b[0]},${b[1]} l2,-9" stroke="${ink}" stroke-width=".9"/>`}
   // sun and heat
-  front+=`<circle cx="${W-38}" cy="26" r="11" fill="none" stroke="${ink}"/>`+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return `<line x1="${W-38+Math.cos(a)*15}" y1="${26+Math.sin(a)*15}" x2="${W-38+Math.cos(a)*20}" y2="${26+Math.sin(a)*20}" stroke="${ink}"/>`}).join('');route(.7)}
+  front+=`<circle cx="${W-38}" cy="26" r="11" fill="none" stroke="${ink}"/><g class="ta-spin">`+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return `<line x1="${W-38+Math.cos(a)*15}" y1="${26+Math.sin(a)*15}" x2="${W-38+Math.cos(a)*20}" y2="${26+Math.sin(a)*20}" stroke="${ink}"/>`}).join('')+'</g>';route(.7)}
  if(ter==='burning'||ter==='moscow'){
   if(ter==='burning'){// walls
    [-.85].forEach(y=>{for(let x=-.85;x<.8;x+=.34){const a=P(x,y),b=P(x+.3,y);add(x+y,pl([a,b,[b[0],b[1]-12],[a[0],a[1]-12]],pa)+[0,.33,.66].map(t=>`<rect x="${(a[0]+(b[0]-a[0])*t+2).toFixed(1)}" y="${(a[1]+(b[1]-a[1])*t-16).toFixed(1)}" width="5" height="4" fill="${pa}" stroke="${ink}" stroke-width=".8"/>`).join(''))}})}
@@ -516,33 +552,84 @@ function tile(ter){
  if(ter==='redoubt'){[[-.4,-.25],[.35,.15]].forEach(([x,y],j)=>{const q=.36,t=.22,hh=16,B0=[P(x-q,y-q),P(x+q,y-q),P(x+q,y+q),P(x-q,y+q)],B1=[P(x-t,y-t,hh),P(x+t,y-t,hh),P(x+t,y+t,hh),P(x-t,y+t,hh)];
    let g=pl([B0[3],B0[2],B1[2],B1[3]],pa)+pl([B0[2],B0[1],B1[1],B1[2]],HT)+pl(B1,'#ece9e4');
    const c=P(x,y,hh);g+=`<line x1="${c[0]-4}" y1="${c[1]-3}" x2="${c[0]+14}" y2="${c[1]-9}" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${c[0]-3}" cy="${c[1]}" r="4.5" fill="${pa}" stroke="${ink}"/>`;
-   if(!j)g+=`<line x1="${c[0]-12}" y1="${c[1]}" x2="${c[0]-12}" y2="${c[1]-30}" stroke="${ink}" stroke-width="1.2"/><path d="M${c[0]-12},${c[1]-30} l14,4 l-14,4z" fill="#ff1fa9" stroke="${ink}" stroke-width=".8"/>`;
+   if(!j)g+=`<line x1="${c[0]-12}" y1="${c[1]}" x2="${c[0]-12}" y2="${c[1]-30}" stroke="${ink}" stroke-width="1.2"/><path class="ta-wave" d="M${c[0]-12},${c[1]-30} l14,4 l-14,4z" fill="#ff1fa9" stroke="${ink}" stroke-width=".8"/>`;
    g+=`<circle cx="${c[0]+22}" cy="${c[1]-14}" r="8" fill="${mu}" fill-opacity=".25"/><circle cx="${c[0]+32}" cy="${c[1]-20}" r="6" fill="${mu}" fill-opacity=".2"/>`;add(x+y,g)});
   [[.7,-.7],[.8,-.3],[-.8,.5],[-.6,.75]].forEach(([x,y])=>tree(x,y,22));route(.75)}
  if(ter==='mud'){back+=pl([P(-1,.3,.5),P(1,.3,.5),P(1,.62,.5),P(-1,.62,.5)],'#d9d4cc');
   [.38,.54].forEach(y=>back+=`<polyline points="${pts([P(-1,y,1),P(-.5,y+.03,1),P(0,y-.02,1),P(.5,y+.03,1),P(1,y,1)])}" fill="none" stroke="${ink}" stroke-width="1"/>`);
-  [[-.5,.46,14],[.35,.45,18],[.75,.2,10]].forEach(([x,y,r])=>back+=`<ellipse cx="${P(x,y)[0]}" cy="${P(x,y)[1]}" rx="${r}" ry="${r*.42}" fill="#c2eeff" stroke="${ink}" stroke-width=".9"/>`);
+  [[-.5,.46,14],[.35,.45,18],[.75,.2,10]].forEach(([x,y,r])=>back+=`<ellipse cx="${P(x,y)[0]}" cy="${P(x,y)[1]}" rx="${r}" ry="${r*.42}" fill="#c2eeff" stroke="${ink}" stroke-width=".9" class="ta-pud"/>`);
   // abandoned cart
   {const x=-.15,y=-.05,g=[P(x-.2,y-.08,10),P(x+.2,y-.08,10),P(x+.2,y+.08,10),P(x-.2,y+.08,10)];let s2=pl([P(x-.2,y+.08,10),P(x+.2,y+.08,10),P(x+.2,y+.08,22),P(x-.2,y+.08,22)],pa)+pl(g.map(p=>[p[0],p[1]-12]),'#ece9e4');
    [[x-.12,y+.12],[x+.12,y+.12]].forEach(([wx,wy],k)=>{const b=P(wx,wy,8);s2+=k?`<ellipse cx="${b[0]+16}" cy="${b[1]+10}" rx="9" ry="4" fill="none" stroke="${ink}" stroke-width="1.4"/>`:`<ellipse cx="${b[0]}" cy="${b[1]}" rx="8" ry="9" fill="none" stroke="${ink}" stroke-width="1.6"/><line x1="${b[0]-8}" y1="${b[1]}" x2="${b[0]+8}" y2="${b[1]}" stroke="${ink}"/>`});add(x+y,s2)}
   [[-.75,-.6],[-.35,-.8],[.55,-.6],[.8,-.25]].forEach(([x,y])=>tree(x,y,24));
-  for(let i=0;i<28;i++){const x=10+rnd()*(W-20),y=4+rnd()*90;front+=`<line x1="${x}" y1="${y}" x2="${x-4}" y2="${y+10}" stroke="#00c2ff" stroke-width="1.2"/>`}route(.46)}
+  for(let i=0;i<28;i++){const x=10+rnd()*(W-20),y=4+rnd()*90;front+=`<line x1="${x}" y1="${y}" x2="${x-4}" y2="${y+10}" stroke="#00c2ff" stroke-width="1.2" class="ta-rain" style="animation-delay:-${(rnd()*.7).toFixed(2)}s"/>`}route(.46)}
  if(ter==='snow'){river(-.75,-.45,true);drift(-.5,.0,26);drift(.3,-.1,30);drift(.55,.45,22);drift(-.2,.55,20);
   [[-.85,.2],[.85,-.2],[.8,.6]].forEach(([x,y])=>tree(x,y,22,1));
   for(let i=0;i<14;i++){const b=P(-.9+i*.13,.68+(i%2)*.04);front+=`<ellipse cx="${b[0]}" cy="${b[1]}" rx="1.6" ry="1" fill="${ink}"/>`}
   {const b=P(.05,.3);add(.35,`<line x1="${b[0]-14}" y1="${b[1]+4}" x2="${b[0]+16}" y2="${b[1]-6}" stroke="${ink}" stroke-width="2"/><circle cx="${b[0]-18}" cy="${b[1]+8}" r="7" fill="none" stroke="${ink}" stroke-width="1.4"/>`)}
   snowfall(70)}
- if(ter==='bridges'){river(-.38,.12,false);for(let i=0;i<6;i++){const x=-.9+rnd()*1.8,y=-.3+rnd()*.35,b=P(x,y);back+=`<polygon points="${b[0]-8},${b[1]} ${b[0]},${b[1]-3} ${b[0]+9},${b[1]} ${b[0]},${b[1]+3}" fill="#fff" stroke="${ink}" stroke-width=".8"/>`}
+ if(ter==='bridges'){river(-.38,.12,false);for(let i=0;i<6;i++){const x=-.9+rnd()*1.8,y=-.3+rnd()*.35,b=P(x,y);back+=`<polygon class="ta-drift" style="animation-delay:-${(rnd()*6).toFixed(2)}s" points="${b[0]-8},${b[1]} ${b[0]},${b[1]-3} ${b[0]+9},${b[1]} ${b[0]},${b[1]+3}" fill="#fff" stroke="${ink}" stroke-width=".8"/>`}
   [-.45,.35].forEach(x=>{let g=pl([P(x,-.52,9),P(x+.13,-.52,9),P(x+.13,.26,9),P(x,.26,9)],pa);for(let y=-.45;y<=.2;y+=.13){const a=P(x+.01,y,9),b=P(x+.01,y,0),c=P(x+.12,y,9),d=P(x+.12,y,0);g=ln(a,b,'stroke-width="1.3"')+ln(c,d,'stroke-width="1.3"')+g}
    g+=ln(P(x,-.52,9),P(x,.26,9))+ln(P(x+.13,-.52,9),P(x+.13,.26,9));add(x-.1,g)});
   [[-.8,-.75],[-.3,-.8],[.4,-.75],[.8,-.6],[-.8,.55],[.7,.55],[.15,.7]].forEach(([x,y])=>tree(x,y,22,1));snowfall(50);route(.62)}
  if(ter==='snowforest'){[[-.8,-.7],[-.45,-.85],[-.1,-.65],[.3,-.85],[.65,-.6],[.85,-.25],[-.8,-.25],[.8,.2],[-.75,.45],[-.35,.7],[.4,.75]].forEach(([x,y])=>tree(x,y,24+rnd()*14,1));
   fire(-.1,.05);fire(.35,.3);drift(-.45,.2,20);snowfall(110);route(.62)}
- if(ter==='field'){for(let i=0;i<22;i++)for(let j=0;j<22;j++){const x=-.93+i*.088,y=-.93+j*.088,b=P(x,y);back+=`<rect x="${(b[0]-1.1).toFixed(1)}" y="${(b[1]-1.1).toFixed(1)}" width="2.2" height="2.2" fill="${(i+j*22)<300?'#8f00ff':'#00c2ff'}"/>`}}
+ if(ter==='field'){for(let i=0;i<22;i++)for(let j=0;j<22;j++){const x=-.93+i*.088,y=-.93+j*.088,b=P(x,y);back+=`<rect ${rnd()<.18?`class="ta-tw" style="animation-delay:-${(rnd()*3).toFixed(2)}s"`:''} x="${(b[0]-1.1).toFixed(1)}" y="${(b[1]-1.1).toFixed(1)}" width="2.2" height="2.2" fill="${(i+j*22)<300?'#8f00ff':'#00c2ff'}"/>`}}
  items.sort((a,b)=>a[0]-b[0]);
  const defs=`<defs><pattern id="${id}h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="${hl}"/><line x1="0" y1="0" x2="0" y2="4" stroke="${ink}" stroke-width=".7"/></pattern></defs>`;
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${TERCAP[ter]||ter}" style="color:var(--ink)">${defs}${back}${items.map(i=>i[1]).join('')}${front}</svg>`;
 }
+/* ================= 2D: MINARD'S MAP REDRAWN ================= */
+const TEMP2=[[37.6,0,'18 Oct'],[36.0,0,'24 Oct, rain'],[33.2,-9,'9 Nov'],[32.0,-21,'14 Nov'],[29.2,-11,'24 Nov'],[28.5,-20,'28 Nov'],[27.2,-24,'1 Dec'],[26.7,-30,'6 Dec'],[25.3,-26,'7 Dec']];
+function minard2d(){
+ const W=1400,L=70,R=1340,lon0=23.4,lon1=38.2,k=(R-L)/(lon1-lon0),X=lon=>L+(lon-lon0)*k,
+  lat0=56.15,ky=k*1.74,Y=lat=>40+(lat0-lat)*ky,S=72/422000,fm=n=>fmt(n);
+ const mapBot=Y(53.75),g0=mapBot+70,gH=200,TY=v=>g0+(-v/32)*gH,H=g0+gH+70;
+ let g='';
+ // faint graticule
+ for(let lon=24;lon<=38;lon++)g+=`<line x1="${X(lon)}" y1="${Y(56.1)}" x2="${X(lon)}" y2="${mapBot}" stroke="#ececec"/><text x="${X(lon)}" y="${mapBot+16}" font-size="10" fill="#9a9a9a" text-anchor="middle">${lon}°E</text>`;
+ for(let lat=54;lat<=56;lat++)g+=`<line x1="${L}" y1="${Y(lat)}" x2="${R}" y2="${Y(lat)}" stroke="#ececec"/><text x="${L-6}" y="${Y(lat)+3}" font-size="10" fill="#9a9a9a" text-anchor="end">${lat}°N</text>`;
+ // rivers
+ const riv=(pts,name,lx,ly,rot)=>{g+=`<path d="M${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' L')}" fill="none" stroke="#00c2ff" stroke-width="1.4"/><text transform="translate(${X(lx)},${Y(ly)}) rotate(${rot})" font-size="12" font-style="italic" font-family="Libre Caslon Text,Georgia,serif" fill="#0090c0">${name}</text>`};
+ riv([[23.6,55.6],[23.85,55.25],[24.0,54.95],[23.9,54.6],[24.1,54.2],[24.0,53.9]],'Niemen',23.55,54.3,-80);
+ riv([[28.9,55.2],[28.7,54.85],[28.45,54.5],[28.55,54.15],[28.4,53.8]],'Berezina',28.62,53.95,-75);
+ riv([[30.0,55.0],[30.7,54.62],[31.4,54.55],[32.2,54.62],[33.2,54.75],[34.2,54.95]],'Dnieper',33.4,54.68,-8);
+ riv([[36.2,55.75],[36.9,55.62],[37.6,55.7],[38.0,55.55]],'Moskva',37.95,55.47,0);
+ // bands: one trapezoid per leg, advance on the north side of the road, retreat on the south
+ const esc=t=>t.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const band=(p,q,w0,w1,col,tip)=>{tip=esc(tip);let x1=X(p[0]),y1=Y(p[1]),x2=X(q[0]),y2=Y(q[1]),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=dy/l,ny=-dx/l;
+  const pts=[[x1,y1],[x2,y2],[x2+nx*w1,y2+ny*w1],[x1+nx*w0,y1+ny*w0]];return `<polygon points="${pts.map(t=>t[0].toFixed(1)+','+t[1].toFixed(1)).join(' ')}" fill="${col}" stroke="${col}" stroke-width=".6" stroke-linejoin="round" data-tip="${tip}"/>`};
+ // northern corps (detached at the start, rejoins at Bobr)
+ const POL=[28.8,55.5];
+ g+=band(PT.Kovno,POL,22000*S,22000*S,'#c07aff',"<b>Northern corps</b><br>22,000 men turn north towards Polotsk<br>Not counted as losses");
+ g+=band(POL,PT.Bobr,26000*S,26000*S,'#74d8ff',"<b>Northern corps rejoin</b><br>+26,000 men at Bobr, late November");
+ g+=`<text x="${X(POL[0])+6}" y="${Y(POL[1])-16}" font-size="14" font-style="italic" font-family="Libre Caslon Text,Georgia,serif">Polotsk</text>`;
+ LEGS.forEach(l=>{if(l.ph==='s')return;const col=l.ph==='a'?'#8f00ff':'#00c2ff';
+  g+=band(PT[l.a],PT[l.b],l.m0*S,l.m1*S,col,`<b>${l.a} → ${l.b}</b><br>${dstr(l.d0)}–${dstr(l.d1)}<br>${fm(l.m0)} → ${fm(l.m1)} men${l.lost?`<br>${fm(l.lost)} lost`:''}`)});
+ // road
+ const road=LEGS.filter(l=>l.ph!=='s').map(l=>`M${X(PT[l.a][0]).toFixed(1)},${Y(PT[l.a][1]).toFixed(1)} L${X(PT[l.b][0]).toFixed(1)},${Y(PT[l.b][1]).toFixed(1)}`).join(' ');
+ g+=`<path d="${road}" stroke="#0a0a0a" stroke-width="1" fill="none"/>`;
+ // places
+ const seen={};LEGS.forEach(l=>[l.a,l.b].forEach(n=>{if(seen[n])return;seen[n]=1;const x=X(PT[n][0]),y=Y(PT[n][1]),big=['Moscow','Smolensk','Vilna','Kovno','Vitebsk'].includes(n);
+  g+=`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" stroke="#0a0a0a"/><text x="${x+4}" y="${y+18}" font-size="${big?16:12.5}" font-style="italic" font-family="Libre Caslon Text,Georgia,serif" paint-order="stroke" stroke="#fff" stroke-width="3">${n}</text>`}));
+ // men labels
+ const ml=(n,lon,lat,above,txt)=>{const x=X(lon),y=Y(lat)+(above?-n*S-8:n*S+30);g+=`<text x="${x}" y="${y}" font-size="12" font-weight="500" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${txt||fm(n)}</text>`};
+ ml(422000,24.3,55.0,1);ml(175000,30.2,55.2,1);ml(145000,32.0,54.8,1);ml(100000,37.2,55.78,1);
+ ml(37000,32.0,54.8,0);ml(24000,30.4,54.5,0);ml(50000,29.55,54.4,0,'50,000');ml(28000,28.5,54.3,0);ml(12000,26.8,54.3,0);ml(4000,24.35,54.85,0);
+ // temperature graph
+ g+=`<text x="${L}" y="${g0-22}" font-size="15" font-style="italic" font-family="Libre Caslon Text,Georgia,serif">Temperature on the retreat, degrees Réaumur below zero (°C in grey)</text>`;
+ [0,-10,-20,-30].forEach(v=>g+=`<line x1="${L}" x2="${R}" y1="${TY(v)}" y2="${TY(v)}" stroke="${v?'#e0e0e0':'#0a0a0a'}"/><text x="${R+6}" y="${TY(v)+4}" font-size="11">${v}°</text><text x="${R+40}" y="${TY(v)+4}" font-size="11" fill="#9a9a9a">${Math.round(v*1.25)}°C</text>`);
+ // connectors from the retreat road down to each reading
+ const roadY=lon=>{const R2=LEGS.filter(l=>l.ph==='r');for(const l of R2){const a=PT[l.a],b=PT[l.b];if((lon-a[0])*(lon-b[0])<=0&&a[0]!==b[0]){const t=(lon-a[0])/(b[0]-a[0]);return Y(a[1]+(b[1]-a[1])*t)}}return Y(55)};
+ TEMP2.forEach(([lon,v,d])=>g+=`<line x1="${X(lon)}" y1="${roadY(lon)}" x2="${X(lon)}" y2="${TY(v)}" stroke="#9a9a9a" stroke-width=".8" stroke-dasharray="3 3"/>`);
+ g+=`<polyline points="${TEMP2.map(([lon,v])=>X(lon).toFixed(1)+','+TY(v).toFixed(1)).join(' ')}" fill="none" stroke="#0a0a0a" stroke-width="1.6"/>`;
+ TEMP2.forEach(([lon,v,d])=>{const cold=v===-30;g+=`<rect x="${X(lon)-4}" y="${TY(v)-4}" width="8" height="8" fill="${cold?'#ff1fa9':'#00c2ff'}" stroke="#0a0a0a" data-tip="${esc(`<b>${d}</b><br>${v}°R, about ${Math.round(v*1.25)}°C`)}"/><text x="${X(lon)}" y="${TY(v)+22}" font-size="11.5" text-anchor="middle">${v}° ${d}</text>`});
+ // scale key
+ const kx=L,ky2=Y(56.1)-6;
+ g+=`<rect x="${kx}" y="${ky2-100000*S}" width="28" height="${100000*S}" fill="#8f00ff"/><text x="${kx+36}" y="${ky2-4}" font-size="12">band thickness: 100,000 men</text>`;
+ return {svg:`<svg viewBox="0 0 ${W+60} ${H}" style="font-family:'Public Sans',sans-serif" role="img" aria-label="Minard's 1812 map redrawn: the army as a band whose width is men present, purple going to Moscow and blue coming back, with the retreat temperatures below">${g}</svg>`,H};
+}
+
 function causeBar(c,ph){
  const W=300,H=118,tot=c.lost;if(!tot)return `<svg viewBox="0 0 ${W} 44" role="img" aria-label="No losses"><rect x="0.5" y="8.5" width="${W-1}" height="20" fill="none" stroke="currentColor" stroke-dasharray="4 3"/><text x="${W/2}" y="23" font-size="12" text-anchor="middle" fill="currentColor">No losses in Minard's count</text></svg>`;
  const tn=TONE[ph==='r'?'r':'a'];let x=0,g='',rows='';
@@ -588,7 +675,8 @@ $('story').innerHTML=CH.map((c,i)=>`<section class="step" id="ch${i}" data-i="${
  <h2 id="h${i}">${c.t}</h2>
  ${c.lost||i===11?`<div class="loss" style="color:${i===11?'var(--ink)':c.ph==='a'?'var(--adv)':'var(--ret)'}">${i===11?fmt(TOTAL):'−'+fmt(c.lost)}<small>${i===11?'men lost, one dot each in the left column':`men lost${c.km?` over ${fmt(c.km)} km and ${c.days} days`:''}`}</small></div>`:''}
  <p>${c.p1}</p><p>${c.p2}</p>
- ${i===11?'<div class="cta"><button data-go="3d">Explore the 3D map</button><button data-go="dead">See every man lost</button></div>':''}
+ ${i===0?'<div class="cta"><button data-go="2d">See Minard\'s original, redrawn</button></div>':''}
+ ${i===11?'<div class="cta"><button data-go="2d">Minard\'s map, redrawn</button><button data-go="3d">Explore the 3D map</button><button data-go="dead">See every man lost</button></div>':''}
  <div class="mob">${ledgerHTML(i,false)}</div>
 </section>`).join('')+`<section class="src" id="sources"><h2>How this was made</h2>
 <p>The band, the route and the temperatures follow Minard's 1869 map. A block's length is the straight-line distance between the places Minard names, so the real road was longer. Its width is the days between approximate dates of arrival, and its height is the drop in Minard's band over that leg.</p>
@@ -666,6 +754,7 @@ $('tscroll').addEventListener('mousemove',e=>{const o=tOpts(),sc=$('tscroll'),rc
  if(x<0||col>=cols||y<0||kk>=T.count){hideTip();return}const i=T.map?T.map[kk]:kk;const l=LEGS[DLEG[i]];
  showTip(e,`<b>Man ${fmt(i+1)} of ${fmt(TOTAL)}</b><br>${l.a} → ${l.b}, ${dstr(l.d0)}–${dstr(l.d1)}<br>${CAUSE[DCAU[i]]}`)});
 $('tscroll').addEventListener('mouseleave',hideTip);
+$('m2').addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,t.getAttribute('data-tip'));else hideTip()});$('m2').addEventListener('mouseleave',hideTip);
 function showTip(e,h){const t=$('tip');t.innerHTML=h;t.style.display='block';t.style.left=Math.min(innerWidth-290,e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'}
 function hideTip(){$('tip').style.display='none'}
 
@@ -801,14 +890,15 @@ const io2=new IntersectionObserver(()=>{if(!scq){scq=true;requestAnimationFrame(
 let lastSY=-1;setInterval(()=>{const y=scrollY+document.documentElement.scrollTop;if(y!==lastSY&&!scq){lastSY=y;scq=true;requestAnimationFrame(syncCh)}},200);
 function goCh(i){const s=$('ch'+i);if(s)s.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
 function view(v){
- ['vStory','v3d','vDead'].forEach(id=>$(id).setAttribute('aria-pressed',String(({vStory:'story',v3d:'3d',vDead:'dead'})[id]===v)));
+ ['vStory','v2d','v3d','vDead'].forEach(id=>$(id).setAttribute('aria-pressed',String(({vStory:'story',v2d:'2d',v3d:'3d',vDead:'dead'})[id]===v)));
+ $('o2d').classList.toggle('on',v==='2d');if(v==='2d'){const m=minard2d();requestAnimationFrame(()=>pixelSVG($('m2'),m.svg,1))}
  $('o3d').classList.toggle('on',v==='3d');$('odead').classList.toggle('on',v==='dead');hideTip();
  if(M){if(v==='3d'){mount($('o3dStage'));camHome();M.ctl.enableZoom=true;M.ctl.autoRotate=false;const n=cur>0&&cur<11?LEGS.filter(l=>l.ch<=cur).length:LEGS.length;$('t3d').value=n;applyLegs(n)}
   else if(M.host!==$('stage')){mount($('stage'));M.ctl.enableZoom=false;$('t3d').value=LEGS.length;setMode('lost')}}
  if(v==='dead')requestAnimationFrame(drawToll);
  if(S.on)tick(.6);
 }
-$('vStory').onclick=()=>view('story');$('v3d').onclick=()=>view('3d');$('vDead').onclick=()=>view('dead');
+$('vStory').onclick=()=>view('story');$('v2d').onclick=()=>view('2d');$('v3d').onclick=()=>view('3d');$('vDead').onclick=()=>view('dead');
 document.querySelectorAll('.back').forEach(b=>b.addEventListener('click',()=>view('story')));
 $('begin').onclick=()=>goCh(0);
 $('win').addEventListener('click',()=>view('3d'));$('win').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();view('3d')}});
