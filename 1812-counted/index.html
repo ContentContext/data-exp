@@ -73,6 +73,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .keybar .kb svg{display:block;flex:none}
 .keybar .vr{width:1px;align-self:stretch;background:#0a0a0a}
 .keybar .ly{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+@media(min-width:901px){.keybar{flex-wrap:nowrap}.keybar .kb{flex:none}.keybar .lyw{flex:1 1 auto;min-width:0}.keybar .khint{flex:0 1 220px;text-align:right}}
+.zm{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;flex-direction:column}
+.zm button{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;background:#fff;color:#0a0a0a;border:1.5px solid #0a0a0a}
+.zm button+button{border-top:0}
+.zm button:hover{background:#0a0a0a;color:#fff}
 .keybar .khint{margin-left:auto;color:#6f6f6f}
 .sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
 .coord{position:absolute;font-size:12px;color:#6f6f6f;pointer-events:none;background:rgba(255,255,255,.8);padding:1px 4px}
@@ -210,7 +215,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <p>In June 1812 a column of 422,000 men crossed the Niemen. Six months later about 4,000 crossed back. Every block here is a stretch of road; every dot further down is one man who did not return to it.</p>
     <div class="row"><button id="begin">Begin the story</button><button data-go="2d">Minard's map, redrawn</button><button data-go="3d">Explore the map</button><button data-go="dead">See every man lost</button></div>
   </div>
-  <div id="stage" role="img" aria-label="Each leg of the march is a block: length is distance, width is days, height is men lost, stacked by cause"></div>
+  <div id="stage" role="img" aria-label="Each leg of the march is a block: length is distance, width is days, height is men lost, stacked by cause"><div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
   <div class="keybar" id="key1"></div>
 </section>
 
@@ -236,7 +241,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   </div>
 </section>
 <section class="ov" id="o3d" aria-label="Explore the 3D map">
-  <div id="o3dStage"></div>
+  <div id="o3dStage"><div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
   <div class="keybar" id="key2"></div>
   <div class="coord" id="coord"></div>
   <div class="ctl">
@@ -671,7 +676,7 @@ function ledgerHTML(i,ids){
 const keySVG=`<svg viewBox="0 0 230 110" width="230" height="110" role="img" aria-label="Block key: length is kilometres, width is days, height is men lost">
 <polygon points="40,66 130,90 172,72 82,48" fill="#e2c8ff" stroke="#0a0a0a"/><polygon points="40,66 130,90 130,52 40,28" fill="#8f00ff" stroke="#0a0a0a"/><polygon points="130,90 172,72 172,34 130,52" fill="#4b0090" stroke="#0a0a0a"/><polygon points="40,28 130,52 172,34 82,10" fill="#c07aff" stroke="#0a0a0a"/>
 <text x="80" y="104" font-size="12" text-anchor="middle">length = km</text><text x="180" y="86" font-size="12">width</text><text x="180" y="99" font-size="12">= days</text><text x="14" y="48" font-size="12" text-anchor="middle" transform="rotate(-90 14 48)">height = lost</text></svg>`;
-const keyStrip=hint=>`<div class="kb">${keySVG.replace('width="230" height="110"','width="150" height="72"')}<div><b>Each leg of the road is a block</b><br><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div></div><span class="vr"></span><div><b>Layers, bottom to top</b><div class="ly">${CAUSE.map((c,k)=>`<span><span class="sw" style="background:${TONE.a[k]};border:1px solid #0a0a0a"></span>${c}</span>`).join('')}</div></div><span class="khint">${hint}</span>`;
+const keyStrip=hint=>`<div class="kb">${keySVG.replace('width="230" height="110"','width="150" height="72"')}<div><b>Each leg of the road is a block</b><br><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div></div><span class="vr"></span><div class="lyw"><b>Layers, bottom to top</b><div class="ly">${CAUSE.map((c,k)=>`<span><span class="sw" style="background:${TONE.a[k]};border:1px solid #0a0a0a"></span>${c}</span>`).join('')}</div></div><span class="khint">${hint}</span>`;
 const keepKey=`<div><b>Total men at the beginning</b><br>Each block rises to the men still in Minard's band; its top slopes from the start of the leg to the end.</div><span class="vr"></span><div><span class="sw" style="background:#fff;border:1px solid #ff1fa9"></span>Pink outline: the 422,000 who crossed the Niemen<br><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div><span class="khint">Labels give men left and the share of 422,000. Hover a block for its numbers.</span>`;
 $('key1').innerHTML=keyStrip('Drag to turn the map.');
 $('key2').innerHTML=keyStrip('Drag to orbit, scroll to zoom, click a block to read its chapter.');
@@ -857,6 +862,8 @@ function applyLegs(n){if(!M)return;const a=$('cAdv').checked,r=$('cRet').checked
 function setMode(m){if(!M)return;M.mode=m;$('mLost').checked=m==='lost';$('mKeep').checked=m==='keep';
  $('key2').innerHTML=m==='keep'?keepKey:keyStrip('Drag to orbit, scroll to zoom, click a block to read its chapter.');sizeMain();applyLegs(+$('t3d').value);if(S.on)tick(.6)}
 $('mLost').addEventListener('change',()=>setMode('lost'));$('mKeep').addEventListener('change',()=>setMode('keep'));
+function zoom(f){if(!M)return;const off=M.cam.position.clone().sub(M.ctl.target),d=Math.min(M.ctl.maxDistance,Math.max(M.ctl.minDistance,off.length()*f));M.cam.position.copy(M.ctl.target).addScaledVector(off.normalize(),d);M.ctl.autoRotate=false;if(S.on)tick(.5)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)zoom(b.dataset.z==='in'?.8:1.25)});
 const camHome=()=>{M.cam.position.set(-16,96,150);M.ctl.target.set(0,12,-2);fitCam()};$('reset').addEventListener('click',()=>{if(M)camHome()});
 // mini window
 function initMini(){
