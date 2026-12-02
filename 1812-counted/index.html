@@ -108,7 +108,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .tleg{position:absolute;top:14px;right:22px;z-index:2;background:#fff;border:1.5px solid #0a0a0a;padding:10px 12px;font-size:14px;max-width:300px}
 .tleg .n{font-family:"Libre Caslon Text",Georgia,serif;font-size:30px;line-height:1}
 .tleg button{min-height:34px;font-size:13px;padding:0 8px;margin:3px 0;width:100%;text-align:left;display:flex;align-items:center;color:#0a0a0a;background:#fff;border-color:#0a0a0a}
-.tleg button[aria-pressed=true]{outline:2px solid #ff1fa9}
+.tleg button[aria-pressed=true]{outline:2px solid #ff1fa9;background:#0a0a0a;color:#fff}
 .tleg .bk{margin-top:8px;justify-content:center}
 @media(max-width:900px){
  .bar{gap:6px}.views button{min-height:40px;padding:0 10px;font-size:14px}.hint{display:none}
@@ -184,7 +184,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <section class="ov" id="odead" aria-label="Every man lost, one dot each">
   <div id="tscroll"><div id="tspace"></div></div>
   <canvas id="tcv"></canvas>
-  <div class="tleg"><div class="n" id="ttot"></div><div class="lab">men lost from Minard's main column, June to December 1812, one dot each, in order</div><div id="tcauses" style="margin-top:8px"></div><button class="back bk">Back to story</button></div>
+  <div class="tleg"><div class="n" id="ttot"></div><div class="lab" id="tsub">men lost from Minard's main column, June to December 1812, one dot each, in order</div><div class="lab" style="margin-top:8px">Show only (choose one or more):</div><div id="tcauses" style="margin-top:4px"></div><button id="tall" style="visibility:hidden;justify-content:center">Show everyone</button><button class="back bk">Back to story</button></div>
 </section>
 <div id="tip" role="status"></div>
 
@@ -542,15 +542,17 @@ function paintDots(cv,scroller,count,o){
  const cols=Math.max(1,Math.floor((W-o.x0-o.x1)/PITCH)),rows=Math.ceil(count/cols),st=scroller.scrollTop;
  o.space.style.height=(o.top+rows*PITCH+80)+'px';
  const r0=Math.max(0,Math.floor((st-o.top)/PITCH)),r1=Math.min(rows,Math.ceil((st+H-o.top)/PITCH)+1),ds=Math.max(1,Math.round(DOT*r));
- const hl=o.hl;
+ const map=o.map,keep=o.keep,fa=o.fadeA==null?1:o.fadeA,fA=Math.round(255*fa)<<24;
+ const lb=v=>{if(!map)return v;let a=0,b=map.length;while(a<b){const m=(a+b)>>1;if(map[m]<v)a=m+1;else b=m}return a};
  for(let row=r0;row<r1;row++){const y=Math.round((o.top+row*PITCH-st)*r);if(y<0||y+ds>cv.height)continue;
-  for(let col=0;col<cols;col++){const k=row*cols+col;if(k>=count)break;const i=o.newest?count-1-k:k;let c=DCOL[i];if(hl!=null&&DCAU[i]!==hl)c=(c&0x00ffffff)|0x22000000;
+  for(let col=0;col<cols;col++){const k=row*cols+col;if(k>=count)break;const kk=o.newest?count-1-k:k,i=map?map[kk]:kk;let c=DCOL[i];if(keep&&!keep.has(DCAU[i])){if(fa<.03)continue;c=((c&0x00ffffff)|fA)>>>0}
    const x=Math.round((o.x0+col*PITCH)*r);for(let dy=0;dy<ds;dy++){const b=(y+dy)*CW+x;for(let dx=0;dx<ds;dx++)u[b+dx]=c}}}
  ctx.putImageData(img,0,0);
  // chapter rules and labels
  ctx.save();ctx.scale(r,r);ctx.font='500 11px "Public Sans",sans-serif';ctx.textBaseline='top';
- CH.forEach(c=>{if(!c.lost||c.start>=count)return;const kTop=o.newest?count-Math.min(c.cum,count):c.start;const y=o.top+Math.floor(kTop/cols)*PITCH-st;if(y<-20||y>H)return;
-  const lbl=`${c.k} · ${fmt(Math.min(c.cum,count)-c.start)}`;ctx.fillStyle=o.ink;ctx.fillRect(o.x0,y-2,W-o.x0-o.x1,1);const tw=ctx.measureText(lbl).width+8;ctx.fillStyle=o.bg;ctx.fillRect(W-o.x1-tw,y-1,tw,15);ctx.fillStyle=o.ink;ctx.fillText(lbl,W-o.x1-tw+4,y+1)});
+ if(o.noLabels){ctx.restore();return {cols,st}}
+ let lastY=-99;CH.forEach(ch=>{const c={k:ch.k,start:lb(ch.start),cum:lb(ch.cum)};c.lost=c.cum-c.start;if(!c.lost||c.start>=count)return;const kTop=o.newest?count-Math.min(c.cum,count):c.start;const y=o.top+Math.floor(kTop/cols)*PITCH-st;if(y<-20||y>H)return;
+  if(Math.abs(y-lastY)<16)return;lastY=y;const lbl=`${c.k} · ${fmt(Math.min(c.cum,count)-c.start)}`;ctx.fillStyle=o.ink;ctx.fillRect(o.x0,y-2,W-o.x0-o.x1,1);const tw=ctx.measureText(lbl).width+8;ctx.fillStyle=o.bg;ctx.fillRect(W-o.x1-tw,y-1,tw,15);ctx.fillStyle=o.ink;ctx.fillText(lbl,W-o.x1-tw+4,y+1)});
  ctx.restore();
  return {cols,st};
 }
@@ -562,17 +564,33 @@ $('dscroll').addEventListener('scroll',drawLeft,{passive:true});
 (function countLoop(){if(L.shown!==L.target){const d=L.target-L.shown,st=RM?Math.abs(d):Math.max(120,Math.abs(d)/55);L.shown+=Math.sign(d)*Math.min(Math.abs(d),Math.ceil(st));
   if(L.target>L.shown||d>0)tick(.8);drawLeft()}requestAnimationFrame(countLoop)})();
 // full toll
-const T={hl:null};
-function tOpts(){return {x0:22,x1:mobile()?22:340,top:24,newest:false,space:$('tspace'),ink:'#0a0a0a',bg:'#fff',hl:T.hl}}
-function drawToll(){paintDots($('tcv'),$('tscroll'),TOTAL,tOpts())}
+const T={sel:new Set(),map:null,count:TOTAL,keep:null,fadeA:1,noLabels:false,raf:0};
+function tOpts(){return {x0:22,x1:mobile()?22:340,top:24,newest:false,space:$('tspace'),ink:'#0a0a0a',bg:'#fff',map:T.map,keep:T.keep,fadeA:T.fadeA,noLabels:T.noLabels}}
+function drawToll(){paintDots($('tcv'),$('tscroll'),T.count,tOpts())}
+function buildMap(sel){if(!sel.size)return null;let n=0;for(let i=0;i<TOTAL;i++)if(sel.has(DCAU[i]))n++;const m=new Uint32Array(n);n=0;for(let i=0;i<TOTAL;i++)if(sel.has(DCAU[i]))m[n++]=i;return m}
+function setFilter(sel){
+ cancelAnimationFrame(T.raf);const next=buildMap(sel),N=next?next.length:TOTAL;
+ document.querySelectorAll('#tcauses button').forEach(x=>x.setAttribute('aria-pressed',String(sel.has(+x.dataset.c))));
+ $('tall').style.visibility=sel.size?'visible':'hidden';
+ $('ttot').textContent=fmt(N);$('tsub').textContent=sel.size?`of ${fmt(TOTAL)} men lost: ${[...sel].sort().map(k=>CAUSE[k].toLowerCase()).join(', ')}`:"men lost from Minard's main column, June to December 1812, one dot each, in order";
+ const t0=performance.now(),F=RM?0:380,G=RM?0:1100;
+ // phase 1: dots that are filtered out fade away in place
+ T.keep=sel.size?sel:null;T.noLabels=true;
+ (function fr(t){const e=t-t0;
+  if(e<F&&T.keep){T.fadeA=1-e/F;drawToll();if(S.on&&Math.random()<.4)tick(.3);T.raf=requestAnimationFrame(fr);return}
+  // phase 2: the chosen dots fall back in, packed, in order
+  if(T.map!==next){T.map=next;T.keep=null;T.fadeA=1;$('tscroll').scrollTop=0}
+  const k=G?Math.min(1,(e-F)/G):1;T.count=Math.max(1,Math.round(N*(1-Math.pow(1-k,3))));T.noLabels=k<1;drawToll();tick(.5);
+  if(k<1)T.raf=requestAnimationFrame(fr)})(t0);
+}
 $('tscroll').addEventListener('scroll',drawToll,{passive:true});
 $('ttot').textContent=fmt(TOTAL);
 $('tcauses').innerHTML=CAUSE.map((c,k)=>{const n=LEGS.reduce((s,l)=>s+l.c[k],0);return `<button data-c="${k}" aria-pressed="false"><span class="sw" style="background:linear-gradient(90deg,${TONE.a[k]} 50%,${TONE.r[k]} 50%);border:1px solid #0a0a0a"></span>${c} · ${fmt(n)}</button>`}).join('');
-$('tcauses').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;T.hl=T.hl===k?null:k;
- document.querySelectorAll('#tcauses button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.c===T.hl)));drawToll()});
+$('tcauses').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c,n=new Set(T.sel);n.has(k)?n.delete(k):n.add(k);T.sel=n;setFilter(n)});
+$('tall').addEventListener('click',()=>{T.sel=new Set();setFilter(T.sel)});
 $('tscroll').addEventListener('mousemove',e=>{const o=tOpts(),sc=$('tscroll'),rc=sc.getBoundingClientRect(),cols=Math.max(1,Math.floor((sc.clientWidth-o.x0-o.x1)/PITCH));
- const x=e.clientX-rc.left-o.x0,y=e.clientY-rc.top+sc.scrollTop-o.top;const col=Math.floor(x/PITCH),row=Math.floor(y/PITCH),i=row*cols+col;
- if(x<0||col>=cols||y<0||i>=TOTAL){hideTip();return}const l=LEGS[DLEG[i]];
+ const x=e.clientX-rc.left-o.x0,y=e.clientY-rc.top+sc.scrollTop-o.top;const col=Math.floor(x/PITCH),row=Math.floor(y/PITCH),kk=row*cols+col;
+ if(x<0||col>=cols||y<0||kk>=T.count){hideTip();return}const i=T.map?T.map[kk]:kk;const l=LEGS[DLEG[i]];
  showTip(e,`<b>Man ${fmt(i+1)} of ${fmt(TOTAL)}</b><br>${l.a} → ${l.b}, ${dstr(l.d0)}–${dstr(l.d1)}<br>${CAUSE[DCAU[i]]}`)});
 $('tscroll').addEventListener('mouseleave',hideTip);
 function showTip(e,h){const t=$('tip');t.innerHTML=h;t.style.display='block';t.style.left=Math.min(innerWidth-290,e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'}
