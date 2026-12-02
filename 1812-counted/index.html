@@ -41,11 +41,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #snd:hover{background:transparent;color:var(--ink)}
 #snd svg{display:block}
 #snd .sl{stroke-dasharray:31;stroke-dashoffset:0;transition:stroke-dashoffset .35s ease}
-#snd .wv{opacity:.3;transition:opacity .35s}
+#snd .wv{stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .4s ease,opacity .3s}
+#snd .wv2{transition-delay:.12s}
 #snd[aria-pressed=true] .sl,#snd:hover .sl{stroke-dashoffset:31}
-#snd[aria-pressed=true] .wv,#snd:hover .wv{opacity:1}
-#snd[aria-pressed=true]:hover .sl{stroke-dashoffset:0}
-#snd[aria-pressed=true]:hover .wv{opacity:.3}
+#snd[aria-pressed=true] .wv{stroke-dashoffset:0}
+#snd[aria-pressed=true]:not(.just):hover .sl{stroke-dashoffset:0}
+#snd[aria-pressed=true]:not(.just):hover .wv{opacity:.3}
 .hint{position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;pointer-events:none;transition:opacity .4s}
 .chap{display:flex;overflow-x:auto;border-top:1px solid var(--hair);scrollbar-width:thin}
 .chap a{flex:none;padding:9px 14px;font-size:14px;text-decoration:none;border-right:1px solid var(--hair);white-space:nowrap}
@@ -163,7 +164,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <button id="vStory" class="pxb" aria-pressed="true"><canvas></canvas><b>Story</b></button>
       <button id="v3d" class="pxb" aria-pressed="false"><canvas></canvas><b>3D map</b></button>
       <button id="vDead" class="pxb" aria-pressed="false"><canvas></canvas><b>Death toll</b></button>
-      <button id="snd" aria-pressed="false" aria-label="Sound is off. Turn sound on"><svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="wv" d="M18 8.5q2.5 3.5 0 7M21 5.5q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line class="sl" x1="3" y1="2" x2="25" y2="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="hint" id="hint">Best with sound on</span></button>
+      <button id="snd" aria-pressed="false" aria-label="Sound is off. Turn sound on"><svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="wv" d="M18 8.5q2.5 3.5 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="wv wv2" d="M21 5.5q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line class="sl" x1="3" y1="2" x2="25" y2="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="hint" id="hint">Best with sound on</span></button>
     </div>
   </div>
   <nav class="chap" id="chap" aria-label="Chapters"></nav>
@@ -364,7 +365,7 @@ function tick(level=1){const C=S.ctx;if(!S.on||!C)return;const now=performance.n
 function soundCold(on){if(!S.ctx)return;const t=S.ctx.currentTime;S.wind.gain.setTargetAtTime(on?.05:.006,t,1.2);S.lp.frequency.setTargetAtTime(on?260:520,t,1.5)}
 function toggleSound(){if(!S.ctx)initAudio();S.on=!S.on;S.ctx.resume();S.master.gain.setTargetAtTime(S.on?.9:0,S.ctx.currentTime,.4);
  $('snd').setAttribute('aria-label',S.on?'Sound is on. Turn sound off':'Sound is off. Turn sound on');$('snd').setAttribute('aria-pressed',String(S.on));$('hint').style.opacity=0;if(S.on){twinkle(.04);soundCold(document.body.classList.contains('cold'))}}
-$('snd').addEventListener('click',toggleSound);
+$('snd').addEventListener('click',()=>{toggleSound();$('snd').classList.add('just')});$('snd').addEventListener('mouseleave',()=>$('snd').classList.remove('just'));
 setTimeout(()=>{$('hint').style.opacity=0},9000);
 let scrAcc=0,lastY=scrollY;addEventListener('scroll',()=>{scrAcc+=Math.abs(scrollY-lastY);lastY=scrollY;if(scrAcc>110){scrAcc=0;tick(.35)}},{passive:true});
 
