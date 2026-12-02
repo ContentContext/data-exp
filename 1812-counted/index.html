@@ -147,7 +147,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .tl2{border:0;background:none;padding:0 2px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;min-height:44px;color:#0a0a0a}
 .tl2:hover{background:none;color:#8f00ff}
 #o3dStage{position:relative;flex:1;min-height:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
-.ctl{position:relative;margin:0 16px 16px;display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #0a0a0a;padding:8px 12px}
+.ctl{position:relative;margin:0;display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;background:#fff;border:0;border-top:1.5px solid #0a0a0a;padding:8px max(3vw,16px)}
 .ctl label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
 .ctl input[type=range]{width:min(240px,40vw);accent-color:#8f00ff}
 .ctl button{color:#0a0a0a;background:#fff;border-color:#0a0a0a}.ctl button:hover{background:#0a0a0a;color:#fff}.ctl button[aria-pressed=true]{background:#0a0a0a;color:#fff}
@@ -169,6 +169,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .ctl input[type=radio]::before,.ctl input[type=checkbox]::before{content:'';width:8px;height:8px;border-radius:50%;background:#0a0a0a;transform:scale(0);transition:transform .18s ease}
 .ctl input:checked::before{transform:scale(1)}
 .ctl input:disabled{opacity:.3;cursor:default}.ctl label:has(input:disabled){color:#9a9a9a}
+.ctl .brk{flex-basis:100%;height:0}
 .ctl .sep{width:1px;align-self:stretch;background:#d0d0d0;margin:6px 4px}
 .ctl .tl{border:0;background:none;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;min-height:44px;color:#0a0a0a}
 .ctl .tl:hover{background:none;color:#8f00ff}
@@ -247,13 +248,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="ctl">
     <label>Timeline <input type="range" id="t3d" min="1" max="23" value="23" aria-label="Timeline, leg by leg"></label>
     <span id="tlab" style="min-width:8.5em;font-size:14px"></span>
-    <span class="sep"></span><label><input type="radio" name="hmode" id="mLost" checked> Men lost</label><label><input type="radio" name="hmode" id="mKeep"> Total men at the beginning</label><span class="sep"></span>
-    <label><input type="checkbox" id="cCause" checked> Split by cause</label>
-    <label><input type="checkbox" id="cAdv" checked> To Moscow</label>
-    <label><input type="checkbox" id="cRet" checked> Back</label>
-    <label><input type="checkbox" id="cLab" checked> Places</label>
     <button id="reset" class="tl" style="margin-left:auto">Reset view</button>
     <button class="back tl">Back to story</button>
+    <span class="brk"></span><label><input type="radio" name="hmode" id="mLost" checked> Men lost</label><label><input type="radio" name="hmode" id="mKeep"> Total men at the beginning</label><span class="sep"></span>
+    <label><input type="checkbox" id="cCause" checked> Split by cause</label>
+    <label><input type="checkbox" id="cAdv" checked> March to Moscow</label>
+    <label><input type="checkbox" id="cRet" checked> Retreat from Moscow</label>
+    <label><input type="checkbox" id="cLab" checked> Places</label>
   </div>
 </section>
 
@@ -676,7 +677,7 @@ function ledgerHTML(i,ids){
 const keySVG=`<svg viewBox="0 0 230 110" width="230" height="110" role="img" aria-label="Block key: length is kilometres, width is days, height is men lost">
 <polygon points="40,66 130,90 172,72 82,48" fill="#e2c8ff" stroke="#0a0a0a"/><polygon points="40,66 130,90 130,52 40,28" fill="#8f00ff" stroke="#0a0a0a"/><polygon points="130,90 172,72 172,34 130,52" fill="#4b0090" stroke="#0a0a0a"/><polygon points="40,28 130,52 172,34 82,10" fill="#c07aff" stroke="#0a0a0a"/>
 <text x="80" y="104" font-size="12" text-anchor="middle">length = km</text><text x="180" y="86" font-size="12">width</text><text x="180" y="99" font-size="12">= days</text><text x="14" y="48" font-size="12" text-anchor="middle" transform="rotate(-90 14 48)">height = lost</text></svg>`;
-const keyStrip=hint=>`<div class="kb">${keySVG.replace('width="230" height="110"','width="150" height="72"')}<div><b>Each leg of the road is a block</b><br><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div></div><span class="vr"></span><div class="lyw"><b>Layers, bottom to top</b><div class="ly">${CAUSE.map((c,k)=>`<span><span class="sw" style="background:${TONE.a[k]};border:1px solid #0a0a0a"></span>${c}</span>`).join('')}</div></div><span class="khint">${hint}</span>`;
+const keyStrip=hint=>`<div class="kb">${keySVG.replace('width="230" height="110"','width="150" height="72"')}<div><b>Each leg of the road is a block</b><br><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div></div><span class="vr"></span><div class="lyw"><b>Layers, bottom to top</b><div class="ly">${CAUSE.map((c,k)=>`<span><span class="sw" style="background:${TONE.a[k]};border:1px solid #0a0a0a"></span>${c}</span>`).join('')}</div></div>`;
 const keepKey=`<div><b>Total men at the beginning</b><br>Each block rises to the men still in Minard's band; its top slopes from the start of the leg to the end.</div><span class="vr"></span><div><span class="sw" style="background:#fff;border:1px solid #ff1fa9"></span>Pink outline: the 422,000 who crossed the Niemen<br><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div><span class="khint">Labels give men left and the share of 422,000. Hover a block for its numbers.</span>`;
 $('key1').innerHTML=keyStrip('Drag to turn the map.');
 $('key2').innerHTML=keyStrip('Drag to orbit, scroll to zoom, click a block to read its chapter.');
