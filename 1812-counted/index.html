@@ -100,7 +100,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .ctl{position:absolute;left:16px;bottom:16px;right:16px;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #0a0a0a;padding:8px 12px}
 .ctl label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
 .ctl input[type=range]{width:min(340px,58vw);accent-color:#8f00ff}
-.ctl button{color:#0a0a0a;background:#fff;border-color:#0a0a0a}.ctl button:hover{background:#0a0a0a;color:#fff}
+.ctl button{color:#0a0a0a;background:#fff;border-color:#0a0a0a}.ctl button:hover{background:#0a0a0a;color:#fff}.ctl button[aria-pressed=true]{background:#0a0a0a;color:#fff}
+.l3.k{font:500 13px/1 "Public Sans",sans-serif;font-style:normal;background:#0a0a0a;color:#fff;padding:4px 6px}.l3.k span{color:#ff8fd6;margin-left:4px}
 .ov .key{top:16px;bottom:auto;left:16px;right:auto}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#0a0a0a;color:#fff;font-size:13px;padding:7px 9px;max-width:280px;display:none;line-height:1.4}
 #odead{overflow:hidden}
@@ -177,6 +178,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="ctl">
     <label>Timeline <input type="range" id="t3d" min="1" max="23" value="23" aria-label="Timeline, leg by leg"></label>
     <span id="tlab" style="min-width:12em;font-size:14px"></span>
+    <span role="group" aria-label="Block height" style="display:flex;gap:0"><button id="mLost" aria-pressed="true">Height: men lost</button><button id="mKeep" aria-pressed="false" style="border-left:0">Men still marching</button></span>
     <label><input type="checkbox" id="cCause" checked> Split by cause</label>
     <label><input type="checkbox" id="cAdv" checked> To Moscow</label>
     <label><input type="checkbox" id="cRet" checked> Back</label>
@@ -234,6 +236,7 @@ const LEGS=[
 ].map((l,i)=>{const [ph,a,b,d0,d1,c,join,ch]=l;const p=PT[a],q=PT[b];
  const R=Math.PI/180,h=Math.sin((q[1]-p[1])*R/2)**2+Math.cos(p[1]*R)*Math.cos(q[1]*R)*Math.sin((q[0]-p[0])*R/2)**2;
  return {i,ph,a,b,d0:D(...d0),d1:D(...d1),days:D(...d1)-D(...d0),km:Math.round(12742*Math.asin(Math.sqrt(h))),c,lost:c.reduce((s,v)=>s+v,0),join,ch}});
+{let m=422000;LEGS.forEach(l=>{l.m0=m;m=l.i===0?400000:m-l.lost+l.join;l.m1=m})}
 const TEMP=[[D(10,24),0,'rain'],[D(11,9),-9],[D(11,14),-21],[D(11,24),-11],[D(11,28),-20],[D(12,1),-24],[D(12,6),-30],[D(12,7),-26]];
 const SRC={
  minard:['Minard, Carte figurative (1869)','https://en.wikipedia.org/wiki/Charles_Joseph_Minard'],
@@ -523,6 +526,7 @@ const keySVG=`<svg viewBox="0 0 230 110" width="230" height="110" role="img" ari
 <polygon points="40,66 130,90 172,72 82,48" fill="#e2c8ff" stroke="#0a0a0a"/><polygon points="40,66 130,90 130,52 40,28" fill="#8f00ff" stroke="#0a0a0a"/><polygon points="130,90 172,72 172,34 130,52" fill="#4b0090" stroke="#0a0a0a"/><polygon points="40,28 130,52 172,34 82,10" fill="#c07aff" stroke="#0a0a0a"/>
 <text x="80" y="104" font-size="12" text-anchor="middle">length = km</text><text x="180" y="86" font-size="12">width</text><text x="180" y="99" font-size="12">= days</text><text x="14" y="48" font-size="12" text-anchor="middle" transform="rotate(-90 14 48)">height = lost</text></svg>`;
 const keyHTML=`<b>Each leg of the road is a block</b>${keySVG}<div><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div><div style="margin-top:4px">Layers, bottom to top:<br>${CAUSE.map((c,k)=>`<span class="sw" style="background:${TONE.a[k]};border:1px solid #0a0a0a"></span>${c}`).join('<br>')}</div>`;
+const keepKey=`<b>Men still marching</b><div style="margin:6px 0">Each block now rises to the men left in Minard's band. Its top slopes from the start of the leg to the end.</div><div><span class="sw" style="background:#fff;border:1px solid #ff1fa9"></span>Pink outline: the 422,000 who crossed the Niemen</div><div style="margin-top:4px"><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back</div><div style="margin-top:6px;color:#6f6f6f">Labels give men left and the share of 422,000. Hover a block for its numbers.</div>`;
 $('key1').innerHTML=keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to turn the map.</div>';
 $('key2').innerHTML=keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to orbit, scroll to zoom, click a block to read its chapter.</div>';
 $('chap').innerHTML=CH.map((c,i)=>`<a href="#ch${i}" data-i="${i}" class="${c.ph}"><i></i>${c.k}</a>`).join('');
@@ -614,13 +618,16 @@ function hideTip(){$('tip').style.display='none'}
 /* ================= 3D ================= */
 const G={ok:typeof THREE!=='undefined'&&THREE.OrbitControls};
 const X3=lon=>(lon-30.7)*6.4,Z3=lat=>-(lat-55.1)*11.1,WD=.36,HS=.00028;
-function buildWorld(){
+const HK=.00011; // height per man when showing men still marching
+function buildWorld(remain){
  const root=new THREE.Group();
  const edge=new THREE.LineBasicMaterial({color:0x0a0a0a});
  const route=[];LEGS.forEach(l=>{if(l.ph!=='s'){const p=PT[l.a],q=PT[l.b];route.push(X3(p[0]),.02,Z3(p[1]),X3(q[0]),.02,Z3(q[1]))}});
  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(route,3));root.add(new THREE.LineSegments(rg,edge));
  const mats={};['a','r'].forEach(ph=>{mats[ph]=TONE[ph].map(c=>new THREE.MeshLambertMaterial({color:c}));mats[ph+'1']=new THREE.MeshLambertMaterial({color:ph==='a'?0x8f00ff:0x00c2ff})});
  const plate=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.85});
+ mats.s1=new THREE.MeshLambertMaterial({color:0xffffff});
+ const ghost=new THREE.MeshBasicMaterial({color:0xff1fa9,transparent:true,opacity:.04,depthWrite:false}),ghostEdge=new THREE.LineBasicMaterial({color:0xff1fa9,transparent:true,opacity:.45});
  const legs=LEGS.map(l=>{
   const g=new THREE.Group();g.userData.leg=l.i;root.add(g);
   let p=PT[l.a],q=PT[l.b],x1=X3(p[0]),z1=Z3(p[1]),x2=X3(q[0]),z2=Z3(q[1]);
@@ -629,11 +636,21 @@ function buildWorld(){
   if(l.ph==='s'){len=1.4;ux=1;uz=0;nx=0;nz=-1;x1+=.6;x2=x1+len;z2=z1+w/2;z1=z2}
   const cx=(x1+x2)/2+nx*w/2,cz=(z1+z2)/2+nz*w/2;
   const sub=new THREE.Group();sub.position.set(cx,0,cz);sub.rotation.y=-Math.atan2(uz,ux);g.add(sub);
-  const add=(h,y,mat,k)=>{const geo=new THREE.BoxGeometry(len,h,w);const m=new THREE.Mesh(geo,mat);m.position.y=y+h/2;m.userData={leg:l.i,k,ph:l.ph};sub.add(m);
-   const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge);e.position.y=y+h/2;sub.add(e);return m};
+  const lostG=new THREE.Group();sub.add(lostG);g.userData.lostG=lostG;
+  const add=(h,y,mat,k)=>{const geo=new THREE.BoxGeometry(len,h,w);const m=new THREE.Mesh(geo,mat);m.position.y=y+h/2;m.userData={leg:l.i,k,ph:l.ph};lostG.add(m);
+   const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge);e.position.y=y+h/2;lostG.add(e);return m};
   if(!l.lost){const m=add(.25,0,plate,-1);m.userData.flat=1}
   else{let y=0;l.c.forEach((v,k)=>{if(!v)return;const h=v*HS;const m=add(h,y,mats[l.ph][k],k);m.userData.single=mats[l.ph+'1'];m.userData.cause=mats[l.ph][k];y+=h})}
   g.userData.top=new THREE.Vector3(cx,l.lost*HS,cz);
+  if(remain){const keepG=new THREE.Group();keepG.visible=false;sub.add(keepG);g.userData.keepG=keepG;
+   // wedge: top slopes from men at the start of the leg to men at its end
+   const geo=new THREE.BoxGeometry(len,1,w);geo.translate(0,.5,0);const pa=geo.attributes.position;
+   for(let j=0;j<pa.count;j++){if(pa.getY(j)>.5)pa.setY(j,(pa.getX(j)<0?l.m0:l.m1)*HK)}pa.needsUpdate=true;geo.computeVertexNormals();
+   const m=new THREE.Mesh(geo,mats[l.ph==='r'?'r1':'a1']);m.userData={leg:l.i,k:-2,ph:l.ph};keepG.add(m);keepG.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge));
+   // ghost of the 422,000 who crossed
+   const gg=new THREE.BoxGeometry(len,422000*HK,w);gg.translate(0,422000*HK/2,0);const gm=new THREE.Mesh(gg,ghost);gm.userData={ghost:1};keepG.add(gm);
+   keepG.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg),ghostEdge));
+   g.userData.endTop=new THREE.Vector3(x2+nx*w/2,l.m1*HK,z2+nz*w/2);g.userData.startTop=new THREE.Vector3(x1+nx*w/2,l.m0*HK,z1+nz*w/2)}
   return g});
  return {root,legs,mats};
 }
@@ -643,7 +660,7 @@ let M=null,MINI=null;
 function initMain(){
  if(!G.ok){$('stage').innerHTML='<p style="padding:40vh 20px 0;text-align:center">The 3D map needs WebGL and could not load here.</p>';return}
  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setClearColor(0xffffff,0);
- const sc=new THREE.Scene();lightUp(sc);const w=buildWorld();sc.add(w.root);
+ const sc=new THREE.Scene();lightUp(sc);const w=buildWorld(true);sc.add(w.root);
  const cam=new THREE.PerspectiveCamera(32,1,1,2000);cam.position.set(-14,92,140);
  const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(2,10,-2);ctl.enableDamping=true;ctl.autoRotate=!RM;ctl.autoRotateSpeed=.35;ctl.maxPolarAngle=1.45;ctl.enableZoom=false;ctl.minDistance=30;ctl.maxDistance=300;
  ctl.addEventListener('start',()=>{ctl.autoRotate=false});
@@ -652,14 +669,16 @@ function initMain(){
  const jn=LEGS.filter(l=>l.join).map(l=>{const e=document.createElement('div');e.className='l3 j';e.textContent=`+${fmt(l.join)} rejoin`;lab.appendChild(e);return {e,v:new THREE.Vector3(X3(PT[l.b][0]),6,Z3(PT[l.b][1])+3)}});
  const ms=document.createElement('div');ms.className='l3 j';ms.textContent='35 days in Moscow';lab.appendChild(ms);
  const msv=new THREE.Vector3(X3(PT.Moscow[0])+2,1,Z3(PT.Moscow[1])+4);
- M={R,sc,w,cam,ctl,lab,pl,jn,ms,msv,host:null,vis:false,labels:true};
+ const KEEP=[[0,'s'],[1,'s'],[2,'e'],[3,'e'],[9,'e'],[15,'e'],[17,'e'],[18,'e'],[22,'e']].map(([i,w2])=>{const l=LEGS[i],n=w2==='s'?l.m0:l.m1;const e=document.createElement('div');e.className='l3 k';e.innerHTML=`${fmt(n)} <span>${Math.round(n/4220)}%</span>`;lab.appendChild(e);return {e,i,v:w.legs[i].userData[w2==='s'?'startTop':'endTop'].clone().add(new THREE.Vector3(0,1.5,0))}});
+ M={R,sc,w,cam,ctl,lab,pl,jn,ms,msv,KEEP,mode:'lost',host:null,vis:false,labels:true};
  mount($('stage'));
  const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),gp=new THREE.Vector3();
  const pick=e=>{const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
-  const meshes=[];w.root.traverse(o=>{if(o.isMesh&&o.parent.parent.visible)meshes.push(o)});return ray.intersectObjects(meshes)[0]};
+  const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};const meshes=[];w.root.traverse(o=>{if(o.isMesh&&!o.userData.ghost&&vis(o))meshes.push(o)});return ray.intersectObjects(meshes)[0]};
  let down=null;
  R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
  R.domElement.addEventListener('pointermove',e=>{const h=pick(e);if(h){const l=LEGS[h.object.userData.leg],k=h.object.userData.k;
+   if(k===-2){const p0=Math.round(l.m0/4220),p1=Math.round(l.m1/4220);showTip(e,`<b>${l.ph==='s'?'Moscow, '+l.days+' days':l.a+' → '+l.b}</b><br>${dstr(l.d0)}–${dstr(l.d1)}<br>${fmt(l.m0)} → ${fmt(l.m1)} men still marching<br>${p0}% → ${p1}% of the 422,000 who crossed`);R.domElement.style.cursor='pointer'}else
    showTip(e,l.ph==='s'?`<b>Moscow</b><br>${l.days} days, no distance<br>No losses in Minard's count`:`<b>${l.a} → ${l.b}</b><br>${dstr(l.d0)}–${dstr(l.d1)} · ${l.days} days · ${l.km} km<br>${fmt(l.lost)} lost${k>=0?`<br>this layer: ${CAUSE[k]}, ${fmt(l.c[k])}`:''}${l.join?`<br>+${fmt(l.join)} rejoined`:''}`);R.domElement.style.cursor='pointer'}
   else{hideTip();R.domElement.style.cursor='grab'}
   if(M.host===$('o3dStage')){ray.setFromCamera(mv,cam);if(ray.ray.intersectPlane(ground,gp)){const lon=gp.x/6.4+30.7,lat=-gp.z/11.1+55.1;const c=$('coord');c.textContent=`${lat.toFixed(2)}°N ${lon.toFixed(2)}°E`;c.style.left=(e.clientX+16)+'px';c.style.top=(e.clientY-$('top').offsetHeight-26)+'px'}}});
@@ -676,13 +695,18 @@ function placeLabels(){const W=M.host.clientWidth,H=M.host.clientHeight,v=new TH
  const vis=new Set();LEGS.forEach((l,i)=>{if(M.w.legs[i].visible){vis.add(l.a);vis.add(l.b)}});
  M.pl.forEach((o,i)=>put(o,M.labels&&vis.has(places[i])));
  LEGS.filter(l=>l.join).forEach((l,j)=>put(M.jn[j],M.labels&&M.w.legs[l.i].visible));
- put({e:M.ms,v:M.msv},M.labels&&M.w.legs[9].visible);
+ put({e:M.ms,v:M.msv},M.labels&&M.w.legs[9].visible&&M.mode==='lost');
+ M.KEEP.forEach(o=>{const g=M.w.legs[o.i];const ws=new THREE.Vector3();g.children[0].updateMatrixWorld();put({e:o.e,v:o.v},M.mode==='keep'&&g.visible)});
 }
 function applyLegs(n){if(!M)return;const a=$('cAdv').checked,r=$('cRet').checked,split=$('cCause').checked;
+ M.w.legs.forEach(g=>{g.userData.lostG.visible=M.mode==='lost';if(g.userData.keepG)g.userData.keepG.visible=M.mode==='keep'});$('cCause').disabled=M.mode==='keep';
  M.w.legs.forEach((g,i)=>{const l=LEGS[i];g.visible=i<n&&(l.ph!=='a'||a)&&(l.ph!=='r'||r)&&(l.ph!=='s'||a)});
  M.w.root.traverse(o=>{if(o.isMesh&&o.userData.single)o.material=split?o.userData.cause:o.userData.single});M.labels=$('cLab').checked;
  $('tlab').textContent=n>=LEGS.length?'Whole campaign':(LEGS[n-1].ph==='s'?'In Moscow':`Up to ${LEGS[n-1].b}, ${dstr(LEGS[n-1].d1)}`)}
 ['t3d','cAdv','cRet','cCause','cLab'].forEach(id=>$(id).addEventListener('input',()=>applyLegs(+$('t3d').value)));
+function setMode(m){if(!M)return;M.mode=m;$('mLost').setAttribute('aria-pressed',String(m==='lost'));$('mKeep').setAttribute('aria-pressed',String(m==='keep'));
+ $('key2').innerHTML=m==='keep'?keepKey:keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to orbit, scroll to zoom, click a block to read its chapter.</div>';applyLegs(+$('t3d').value);if(S.on)tick(.6)}
+$('mLost').addEventListener('click',()=>setMode('lost'));$('mKeep').addEventListener('click',()=>setMode('keep'));
 const camHome=()=>{M.cam.position.set(-16,96,150);M.ctl.target.set(0,12,-2)};$('reset').addEventListener('click',()=>{if(M)camHome()});
 // mini window
 function initMini(){
@@ -721,7 +745,7 @@ function view(v){
  ['vStory','v3d','vDead'].forEach(id=>$(id).setAttribute('aria-pressed',String(({vStory:'story',v3d:'3d',vDead:'dead'})[id]===v)));
  $('o3d').classList.toggle('on',v==='3d');$('odead').classList.toggle('on',v==='dead');hideTip();
  if(M){if(v==='3d'){mount($('o3dStage'));camHome();M.ctl.enableZoom=true;M.ctl.autoRotate=false;const n=cur>0&&cur<11?LEGS.filter(l=>l.ch<=cur).length:LEGS.length;$('t3d').value=n;applyLegs(n)}
-  else if(M.host!==$('stage')){mount($('stage'));M.ctl.enableZoom=false;$('t3d').value=LEGS.length;applyLegs(LEGS.length)}}
+  else if(M.host!==$('stage')){mount($('stage'));M.ctl.enableZoom=false;$('t3d').value=LEGS.length;setMode('lost')}}
  if(v==='dead')requestAnimationFrame(drawToll);
  if(S.on)tick(.6);
 }
