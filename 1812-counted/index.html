@@ -675,7 +675,6 @@ $('story').innerHTML=CH.map((c,i)=>`<section class="step" id="ch${i}" data-i="${
  <h2 id="h${i}">${c.t}</h2>
  ${c.lost||i===11?`<div class="loss" style="color:${i===11?'var(--ink)':c.ph==='a'?'var(--adv)':'var(--ret)'}">${i===11?fmt(TOTAL):'−'+fmt(c.lost)}<small>${i===11?'men lost, one dot each in the left column':`men lost${c.km?` over ${fmt(c.km)} km and ${c.days} days`:''}`}</small></div>`:''}
  <p>${c.p1}</p><p>${c.p2}</p>
- ${i===0?'<div class="cta"><button data-go="2d">See Minard\'s original, redrawn</button></div>':''}
  ${i===11?'<div class="cta"><button data-go="2d">Minard\'s map, redrawn</button><button data-go="3d">Explore the 3D map</button><button data-go="dead">See every man lost</button></div>':''}
  <div class="mob">${ledgerHTML(i,false)}</div>
 </section>`).join('')+`<section class="src" id="sources"><h2>How this was made</h2>
