@@ -54,12 +54,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .chap a i{display:inline-block;width:8px;height:8px;margin-right:7px;border:1.5px solid currentColor;vertical-align:0}
 .chap a.a i{background:var(--adv);border-color:var(--adv)}.chap a.r i{background:var(--ret);border-color:var(--ret)}
 /* hero */
-.hero{position:relative;height:calc(100vh - var(--th,104px));min-height:560px;border-bottom:1.5px solid var(--ink);overflow:hidden}
-#stage{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
+.hero{position:relative;height:calc(100vh - var(--th,104px));min-height:660px;border-bottom:1.5px solid var(--ink);overflow:hidden;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
 #stage canvas,#o3dStage canvas{display:block;width:100%;height:100%}
 .l3{position:absolute;left:0;top:0;font:italic 13px/1 "Libre Caslon Text",Georgia,serif;white-space:nowrap;pointer-events:none;padding:2px 4px;background:rgba(255,255,255,.82);will-change:transform}
 .l3.j{font:700 12px/1 "Public Sans",sans-serif;font-style:normal;color:var(--note);background:#fff;border:1px solid var(--note)}
-.hcopy{position:absolute;left:max(3vw,16px);top:max(3vh,18px);display:inline-block;color:#0a0a0a;z-index:2;pointer-events:none}
+.hcopy{position:relative;align-self:flex-start;margin:max(3vh,18px) max(3vw,16px) 0;display:inline-block;color:#0a0a0a;z-index:2}
 .hcopy>*{pointer-events:auto}
 .hcopy .hl{display:inline-block;background:#8f00ff;color:#fff;padding:7px 14px;margin:0 0 10px;font-size:14px;letter-spacing:.02em}
 .hcopy h1{font-size:clamp(34px,5.3vw,88px);margin:4px 0 12px;position:relative;white-space:nowrap;text-wrap:nowrap;line-height:1.1}
@@ -68,6 +68,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .hcopy button{color:#0a0a0a;background:#fff;border-color:#0a0a0a}.hcopy button:hover{background:#0a0a0a;color:#fff}
 .key{position:absolute;left:max(2vw,12px);bottom:16px;background:rgba(255,255,255,.92);border:1.5px solid #0a0a0a;padding:10px 12px;font-size:13px;color:#0a0a0a;max-width:270px}
 .key svg{display:block;margin:4px 0 6px}
+.keybar{position:relative;z-index:2;display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap;background:#fff;color:#0a0a0a;border-top:1.5px solid #0a0a0a;padding:12px max(3vw,16px);font-size:13px;line-height:1.5}
+.keybar .kb{display:flex;align-items:center;gap:14px}
+.keybar .kb svg{display:block;flex:none}
+.keybar .vr{width:1px;align-self:stretch;background:#0a0a0a}
+.keybar .ly{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.keybar .khint{margin-left:auto;color:#6f6f6f}
 .sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
 .coord{position:absolute;font-size:12px;color:#6f6f6f;pointer-events:none;background:rgba(255,255,255,.8);padding:1px 4px}
 /* main grid */
@@ -135,13 +141,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #m2 svg{min-width:980px;width:100%;height:auto;display:block}
 .tl2{border:0;background:none;padding:0 2px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;min-height:44px;color:#0a0a0a}
 .tl2:hover{background:none;color:#8f00ff}
-#o3dStage{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
-.ctl{position:absolute;left:16px;bottom:16px;right:16px;display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #0a0a0a;padding:8px 12px}
+#o3dStage{position:relative;flex:1;min-height:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
+.ctl{position:relative;margin:0 16px 16px;display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #0a0a0a;padding:8px 12px}
 .ctl label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
 .ctl input[type=range]{width:min(240px,40vw);accent-color:#8f00ff}
 .ctl button{color:#0a0a0a;background:#fff;border-color:#0a0a0a}.ctl button:hover{background:#0a0a0a;color:#fff}.ctl button[aria-pressed=true]{background:#0a0a0a;color:#fff}
 .l3.k{font:500 13px/1 "Public Sans",sans-serif;font-style:normal;background:#0a0a0a;color:#fff;padding:4px 6px}.l3.k span{color:#ff8fd6;margin-left:4px}
-.ov .key{top:16px;bottom:auto;left:16px;right:auto}
+#o3d.on{display:flex;flex-direction:column}#o3d .keybar{border-bottom:0}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#0a0a0a;color:#fff;font-size:13px;padding:7px 9px;max-width:280px;display:none;line-height:1.4}
 #odead{overflow:hidden}
 #tscroll{position:absolute;inset:0;overflow-y:auto}
@@ -172,10 +178,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
  .count .n{font-size:26px}
  .right{display:none}.mob{display:block;margin-top:24px;border-top:1.5px solid var(--ink);padding-top:14px}
  .step{min-height:auto;padding:9vh 0}
- .hero{height:auto;min-height:0;display:flex;flex-direction:column}
- .hcopy{position:relative;left:auto;top:auto;margin:14px;order:1;display:block}.hcopy h1{white-space:normal;text-wrap:balance}.hcopy p{width:auto}
- #stage{position:relative;height:56vh;order:2}
- .key{position:relative;right:auto;bottom:auto;margin:0 14px 14px;order:3;max-width:none}
+ .hero{height:auto;min-height:0}
+ .hcopy{margin:14px;display:block}.hcopy h1{white-space:normal;text-wrap:balance}.hcopy p{width:auto}
+ #stage{flex:none;height:56vh;min-height:0}
+ .keybar .vr,.keybar .khint{display:none}
  .tleg{left:10px;right:10px;max-width:none}
  .brand{font-size:18px}
 }
@@ -198,14 +204,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 </header>
 
 <section class="hero" id="hero" aria-label="The campaign as a 3D block map">
-  <div id="stage" role="img" aria-label="Each leg of the march is a block: length is distance, width is days, height is men lost, stacked by cause"></div>
   <div class="hcopy">
     <div class="lab hl">Charles Joseph Minard, Paris, 1869 Reimagined</div>
     <h1 id="htitle">The march to Moscow, counted</h1>
     <p>In June 1812 a column of 422,000 men crossed the Niemen. Six months later about 4,000 crossed back. Every block here is a stretch of road; every dot further down is one man who did not return to it.</p>
     <div class="row"><button id="begin">Begin the story</button><button data-go="2d">Minard's map, redrawn</button><button data-go="3d">Explore the map</button><button data-go="dead">See every man lost</button></div>
   </div>
-  <div class="key" id="key1"></div>
+  <div id="stage" role="img" aria-label="Each leg of the march is a block: length is distance, width is days, height is men lost, stacked by cause"></div>
+  <div class="keybar" id="key1"></div>
 </section>
 
 <div class="grid">
@@ -231,7 +237,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 </section>
 <section class="ov" id="o3d" aria-label="Explore the 3D map">
   <div id="o3dStage"></div>
-  <div class="key" id="key2"></div>
+  <div class="keybar" id="key2"></div>
   <div class="coord" id="coord"></div>
   <div class="ctl">
     <label>Timeline <input type="range" id="t3d" min="1" max="23" value="23" aria-label="Timeline, leg by leg"></label>
@@ -665,10 +671,10 @@ function ledgerHTML(i,ids){
 const keySVG=`<svg viewBox="0 0 230 110" width="230" height="110" role="img" aria-label="Block key: length is kilometres, width is days, height is men lost">
 <polygon points="40,66 130,90 172,72 82,48" fill="#e2c8ff" stroke="#0a0a0a"/><polygon points="40,66 130,90 130,52 40,28" fill="#8f00ff" stroke="#0a0a0a"/><polygon points="130,90 172,72 172,34 130,52" fill="#4b0090" stroke="#0a0a0a"/><polygon points="40,28 130,52 172,34 82,10" fill="#c07aff" stroke="#0a0a0a"/>
 <text x="80" y="104" font-size="12" text-anchor="middle">length = km</text><text x="180" y="86" font-size="12">width</text><text x="180" y="99" font-size="12">= days</text><text x="14" y="48" font-size="12" text-anchor="middle" transform="rotate(-90 14 48)">height = lost</text></svg>`;
-const keyHTML=`<b>Each leg of the road is a block</b>${keySVG}<div><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div><div style="margin-top:4px">Layers, bottom to top:<br>${CAUSE.map((c,k)=>`<span class="sw" style="background:${TONE.a[k]};border:1px solid #0a0a0a"></span>${c}`).join('<br>')}</div>`;
-const keepKey=`<b>Men still marching</b><div style="margin:6px 0">Each block now rises to the men left in Minard's band. Its top slopes from the start of the leg to the end.</div><div><span class="sw" style="background:#fff;border:1px solid #ff1fa9"></span>Pink outline: the 422,000 who crossed the Niemen</div><div style="margin-top:4px"><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back</div><div style="margin-top:6px;color:#6f6f6f">Labels give men left and the share of 422,000. Hover a block for its numbers.</div>`;
-$('key1').innerHTML=keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to turn the map.</div>';
-$('key2').innerHTML=keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to orbit, scroll to zoom, click a block to read its chapter.</div>';
+const keyStrip=hint=>`<div class="kb">${keySVG.replace('width="230" height="110"','width="150" height="72"')}<div><b>Each leg of the road is a block</b><br><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div></div><span class="vr"></span><div><b>Layers, bottom to top</b><div class="ly">${CAUSE.map((c,k)=>`<span><span class="sw" style="background:${TONE.a[k]};border:1px solid #0a0a0a"></span>${c}</span>`).join('')}</div></div><span class="khint">${hint}</span>`;
+const keepKey=`<div><b>Total men at the beginning</b><br>Each block rises to the men still in Minard's band; its top slopes from the start of the leg to the end.</div><span class="vr"></span><div><span class="sw" style="background:#fff;border:1px solid #ff1fa9"></span>Pink outline: the 422,000 who crossed the Niemen<br><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div><span class="khint">Labels give men left and the share of 422,000. Hover a block for its numbers.</span>`;
+$('key1').innerHTML=keyStrip('Drag to turn the map.');
+$('key2').innerHTML=keyStrip('Drag to orbit, scroll to zoom, click a block to read its chapter.');
 $('chap').innerHTML=CH.map((c,i)=>`<a href="#ch${i}" data-i="${i}" class="${c.ph}"><i></i>${c.k}</a>`).join('');
 $('story').innerHTML=CH.map((c,i)=>`<section class="step" id="ch${i}" data-i="${i}" aria-labelledby="h${i}">
  <div class="eb"><i style="background:${c.ph==='a'?'var(--adv)':c.ph==='r'?'var(--ret)':'var(--ink)'}"></i>${c.d}</div>
@@ -831,7 +837,9 @@ function initMain(){
 }
 function mount(host){M.host=host;host.appendChild(M.R.domElement);host.appendChild(M.lab);sizeMain()}
 function sizeMain(){if(!M)return;const h=M.host,W=h.clientWidth,H=h.clientHeight;if(!W||!H)return;M.R.setSize(W,H,false);M.cam.aspect=W/H;
- if(h===$('stage')&&!mobile())M.cam.setViewOffset(W,H,-W*.04,-H*.2,W,H);else M.cam.clearViewOffset();M.cam.updateProjectionMatrix()}
+ M.cam.clearViewOffset();M.cam.updateProjectionMatrix();fitCam()}
+// keep the whole route in view: pull the camera back until the scene's width and height both fit
+function fitCam(){if(!M)return;const a=M.cam.aspect,t=Math.tan(M.cam.fov*Math.PI/360),d=Math.max(62/(t*a),44/t);const dir=M.cam.position.clone().sub(M.ctl.target).normalize();M.cam.position.copy(M.ctl.target).addScaledVector(dir,d)}
 function placeLabels(){const W=M.host.clientWidth,H=M.host.clientHeight,v=new THREE.Vector3();
  const put=(o,show)=>{if(!show){o.e.style.display='none';return}v.copy(o.v).project(M.cam);if(v.z>1){o.e.style.display='none';return}o.e.style.display='block';o.e.style.transform=`translate(${((v.x+1)/2*W+6).toFixed(0)}px,${((1-v.y)/2*H+4).toFixed(0)}px)`};
  const vis=new Set();LEGS.forEach((l,i)=>{if(M.w.legs[i].visible){vis.add(l.a);vis.add(l.b)}});
@@ -847,9 +855,9 @@ function applyLegs(n){if(!M)return;const a=$('cAdv').checked,r=$('cRet').checked
  $('tlab').textContent=n>=LEGS.length?'Whole campaign':(LEGS[n-1].ph==='s'?'In Moscow':`Up to ${LEGS[n-1].b}, ${dstr(LEGS[n-1].d1)}`)}
 ['t3d','cAdv','cRet','cCause','cLab'].forEach(id=>$(id).addEventListener('input',()=>applyLegs(+$('t3d').value)));
 function setMode(m){if(!M)return;M.mode=m;$('mLost').checked=m==='lost';$('mKeep').checked=m==='keep';
- $('key2').innerHTML=m==='keep'?keepKey:keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to orbit, scroll to zoom, click a block to read its chapter.</div>';applyLegs(+$('t3d').value);if(S.on)tick(.6)}
+ $('key2').innerHTML=m==='keep'?keepKey:keyStrip('Drag to orbit, scroll to zoom, click a block to read its chapter.');sizeMain();applyLegs(+$('t3d').value);if(S.on)tick(.6)}
 $('mLost').addEventListener('change',()=>setMode('lost'));$('mKeep').addEventListener('change',()=>setMode('keep'));
-const camHome=()=>{M.cam.position.set(-16,96,150);M.ctl.target.set(0,12,-2)};$('reset').addEventListener('click',()=>{if(M)camHome()});
+const camHome=()=>{M.cam.position.set(-16,96,150);M.ctl.target.set(0,12,-2);fitCam()};$('reset').addEventListener('click',()=>{if(M)camHome()});
 // mini window
 function initMini(){
  if(!G.ok)return;const cv=$('mini');const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setClearColor(0xffffff,0);R.setPixelRatio(Math.min(2,devicePixelRatio||1));
