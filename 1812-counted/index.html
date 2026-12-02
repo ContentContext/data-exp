@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1812, counted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sober and exact; a memorial that is also an instrument
+   IDEA: Minard's 1869 lithograph rebuilt as a ledger you walk through: map, dead, facts
+   PICTURE: a block landscape (length = km, width = days, height = men lost) and a column of one dot per man
+   COLOUR and TYPE: white ground, black rules, electric purple advance, neon blue retreat, neon pink callouts; Libre Caslon italic + Public Sans
+   LAYOUT: sticky bar (views, chapters, sound); hero map; three columns: the lost | the story | the ledger */
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--paper:#fff;--ink:#0a0a0a;--mute:#6f6f6f;--hair:#e3e3e3;--adv:#8f00ff;--ret:#00c2ff;--note:#ff1fa9;--grid:%23cfcfcf}
+body.cold{--bg:#060608;--panel:#060608;--paper:#101016;--ink:#f3f3f3;--mute:#9b9bab;--hair:#26262e;--grid:%23303040}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip;transition:background-color 1.2s,color 1.2s;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 29v6M29 32h6' stroke='%23d2d2d2'/%3E%3C/svg%3E")}
+body.cold{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 29v6M29 32h6' stroke='%232c2c38'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-style:italic;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1.5px solid var(--ink);border-radius:0;min-height:44px;padding:0 14px;cursor:pointer;transition:background-color .2s,color .2s}
+button:hover{background:var(--ink);color:var(--bg)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--note);outline-offset:2px}
+.lab{font-size:13px;color:var(--mute);letter-spacing:.01em}
+/* top bar */
+.top{position:sticky;top:0;z-index:40;background:var(--panel);border-bottom:1.5px solid var(--ink);transition:background-color 1.2s}
+.bar{display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px);flex-wrap:wrap}
+.brand{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;font-size:21px;margin-right:auto;white-space:nowrap}
+.views{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#snd{border-color:var(--note);color:var(--note);position:relative}
+#snd[aria-pressed=true]{background:var(--note);color:#fff}
+.hint{position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;pointer-events:none;transition:opacity .4s}
+.chap{display:flex;overflow-x:auto;border-top:1px solid var(--hair);scrollbar-width:thin}
+.chap a{flex:none;padding:9px 14px;font-size:14px;text-decoration:none;border-right:1px solid var(--hair);white-space:nowrap}
+.chap a.on{background:var(--ink);color:var(--bg)}
+.chap a i{display:inline-block;width:8px;height:8px;margin-right:7px;border:1.5px solid currentColor;vertical-align:0}
+.chap a.a i{background:var(--adv);border-color:var(--adv)}.chap a.r i{background:var(--ret);border-color:var(--ret)}
+/* hero */
+.hero{position:relative;height:calc(100vh - var(--th,104px));min-height:560px;border-bottom:1.5px solid var(--ink);overflow:hidden}
+#stage{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
+#stage canvas,#o3dStage canvas{display:block;width:100%;height:100%}
+.l3{position:absolute;left:0;top:0;font:italic 13px/1 "Libre Caslon Text",Georgia,serif;white-space:nowrap;pointer-events:none;padding:2px 4px;background:rgba(255,255,255,.82);will-change:transform}
+.l3.j{font:700 12px/1 "Public Sans",sans-serif;font-style:normal;color:var(--note);background:#fff;border:1px solid var(--note)}
+.hcopy{position:absolute;left:max(3vw,16px);top:max(3vh,18px);display:inline-block;color:#0a0a0a;z-index:2;pointer-events:none}
+.hcopy>*{pointer-events:auto}
+.hcopy h1{font-size:clamp(34px,5.3vw,88px);margin:4px 0 12px;position:relative;white-space:nowrap;text-wrap:nowrap;line-height:1.1}
+.hcopy p{margin:0 0 14px;width:0;min-width:100%;font-size:clamp(16px,1.25vw,19px)}
+.hcopy .row{display:flex;gap:8px;flex-wrap:wrap}
+.hcopy button{color:#0a0a0a;background:#fff;border-color:#0a0a0a}.hcopy button:hover{background:#0a0a0a;color:#fff}
+.key{position:absolute;left:max(2vw,12px);bottom:16px;background:rgba(255,255,255,.92);border:1.5px solid #0a0a0a;padding:10px 12px;font-size:13px;color:#0a0a0a;max-width:270px}
+.key svg{display:block;margin:4px 0 6px}
+.sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.coord{position:absolute;font-size:12px;color:#6f6f6f;pointer-events:none;background:rgba(255,255,255,.8);padding:1px 4px}
+/* main grid */
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,340px)}
+.left,.right{position:sticky;top:var(--th,104px);height:calc(100vh - var(--th,104px));background:var(--panel)}
+.left{border-right:1.5px solid var(--ink)}
+.right{border-left:1.5px solid var(--ink);overflow:auto;padding:18px 18px 40px}
+#dscroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:thin}
+#dcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win{position:absolute;top:14px;left:14px;width:190px;height:190px;border-radius:50%;border:1.5px solid var(--ink);background:var(--panel);overflow:hidden;box-shadow:0 0 0 6px var(--panel);cursor:pointer;z-index:3;transition:background-color 1.2s}
+.win canvas{display:block;width:100%;height:100%;position:relative}
+.win::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 6.5v3M6.5 8h3' stroke='%23b0b0b0'/%3E%3C/svg%3E");opacity:.8}
+.win span{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+.count{position:absolute;left:14px;right:14px;top:214px;z-index:3;background:var(--panel);padding:4px 0 8px;border-bottom:1px solid var(--ink);transition:background-color 1.2s}
+.count .n{font-family:"Libre Caslon Text",Georgia,serif;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+/* story */
+.story{padding:0 clamp(18px,4vw,60px)}
+.step{min-height:100vh;padding:16vh 0 10vh;max-width:640px;margin:0 auto;position:relative}
+.eb{font-size:14px;color:var(--mute);margin-bottom:12px}
+.eb i{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:-1px}
+.step h2{font-size:clamp(32px,4vw,48px);margin-bottom:18px;position:relative}
+.step p{margin:0 0 16px;max-width:62ch;position:relative;font-size:17px}
+.loss{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(30px,4.4vw,52px);line-height:1;margin:6px 0 18px;font-variant-numeric:tabular-nums;position:relative}
+.loss small{display:block;font:14px/1.4 "Public Sans",sans-serif;color:var(--mute);margin-top:6px}
+.cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.mob{display:none}
+.pxw{color:transparent!important}.pxp{opacity:0}
+.src{max-width:640px;margin:0 auto;padding:8vh 0 14vh;font-size:15px}
+.src h2{font-size:32px;margin-bottom:12px}
+.src ol{padding-left:20px}.src li{margin:4px 0}
+/* ledger */
+.right h3{font-size:24px;margin:2px 0 10px}
+.blk{border-top:1.5px solid var(--ink);padding:12px 0 16px}
+.blk:first-child{border-top:0;padding-top:0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-variant-numeric:tabular-nums;font-size:15px}
+.kv span:nth-child(even){text-align:right;white-space:nowrap;font-weight:500}
+.px{position:relative}.px svg{display:block;width:100%;height:auto;transition:opacity .35s}.px canvas{position:absolute;left:0;top:0;pointer-events:none}
+.fact{font-size:15px;margin:0 0 10px}.fact a{font-size:13px;color:var(--mute)}
+.wxt{font-size:14px;margin:0 0 6px}
+/* overlays */
+.ov{position:fixed;inset:var(--th,104px) 0 0 0;z-index:30;background:#fff;color:#0a0a0a;display:none}
+.ov.on{display:block}
+#o3dStage{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
+.ctl{position:absolute;left:16px;bottom:16px;right:16px;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #0a0a0a;padding:8px 12px}
+.ctl label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+.ctl input[type=range]{width:min(340px,58vw);accent-color:#8f00ff}
+.ctl button{color:#0a0a0a;background:#fff;border-color:#0a0a0a}.ctl button:hover{background:#0a0a0a;color:#fff}
+.ov .key{top:16px;bottom:auto;left:16px;right:auto}
+#tip{position:fixed;z-index:60;pointer-events:none;background:#0a0a0a;color:#fff;font-size:13px;padding:7px 9px;max-width:280px;display:none;line-height:1.4}
+#odead{overflow:hidden}
+#tscroll{position:absolute;inset:0;overflow-y:auto}
+#tcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tleg{position:absolute;top:14px;right:22px;z-index:2;background:#fff;border:1.5px solid #0a0a0a;padding:10px 12px;font-size:14px;max-width:300px}
+.tleg .n{font-family:"Libre Caslon Text",Georgia,serif;font-size:30px;line-height:1}
+.tleg button{min-height:34px;font-size:13px;padding:0 8px;margin:3px 0;width:100%;text-align:left;display:flex;align-items:center;color:#0a0a0a;background:#fff;border-color:#0a0a0a}
+.tleg button[aria-pressed=true]{outline:2px solid #ff1fa9}
+.tleg .bk{margin-top:8px;justify-content:center}
+@media(max-width:900px){
+ .bar{gap:6px}.views button{min-height:40px;padding:0 10px;font-size:14px}.hint{display:none}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .left{height:190px;z-index:5;border-right:0;border-bottom:1.5px solid var(--ink)}
+ .win{width:150px;height:150px;top:20px}.win span{display:none}
+ .count{left:178px;top:10px;right:10px;border-bottom:0}
+ .count .n{font-size:26px}
+ .right{display:none}.mob{display:block;margin-top:24px;border-top:1.5px solid var(--ink);padding-top:14px}
+ .step{min-height:auto;padding:9vh 0}
+ .hero{height:auto;min-height:0;display:flex;flex-direction:column}
+ .hcopy{position:relative;left:auto;top:auto;margin:14px;order:1;display:block}.hcopy h1{white-space:normal;text-wrap:balance}.hcopy p{width:auto}
+ #stage{position:relative;height:56vh;order:2}
+ .key{position:relative;right:auto;bottom:auto;margin:0 14px 14px;order:3;max-width:none}
+ .tleg{left:10px;right:10px;max-width:none}
+ .brand{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="bar">
+    <div class="brand">1812, counted</div>
+    <div class="views" role="group" aria-label="Views">
+      <button id="vStory" aria-pressed="true">Story</button>
+      <button id="v3d" aria-pressed="false">3D map</button>
+      <button id="vDead" aria-pressed="false">Death toll</button>
+      <button id="snd" aria-pressed="false">Sound: off<span class="hint" id="hint">Best with sound on</span></button>
+    </div>
+  </div>
+  <nav class="chap" id="chap" aria-label="Chapters"></nav>
+</header>
+
+<section class="hero" id="hero" aria-label="The campaign as a 3D block map">
+  <div id="stage" role="img" aria-label="Each leg of the march is a block: length is distance, width is days, height is men lost, stacked by cause"></div>
+  <div class="hcopy">
+    <div class="lab">After Charles Joseph Minard, Paris, 1869</div>
+    <h1 id="htitle">The march to Moscow, counted</h1>
+    <p>In June 1812 a column of 422,000 men crossed the Niemen. Six months later about 4,000 crossed back. Every block here is a stretch of road; every dot further down is one man who did not return to it.</p>
+    <div class="row"><button id="begin">Begin the story</button><button data-go="3d">Explore the map</button><button data-go="dead">See every man lost</button></div>
+  </div>
+  <div class="key" id="key1"></div>
+</section>
+
+<div class="grid">
+  <aside class="left" aria-label="Men lost so far, one dot per man, newest at the top">
+    <div id="dscroll"><div id="dspace"></div></div>
+    <canvas id="dcv"></canvas>
+    <div class="win" id="win" title="Open the 3D map" role="button" tabindex="0" aria-label="Open the 3D map"><canvas id="mini"></canvas><span>3D map, so far</span></div>
+    <div class="count" aria-live="polite"><div class="n" id="lost">0</div><div class="lab" id="lostl">men lost · one dot each, newest on top</div></div>
+  </aside>
+  <main class="story" id="story"></main>
+  <aside class="right" id="ledger" aria-label="Facts and data for this chapter"></aside>
+</div>
+
+<section class="ov" id="o3d" aria-label="Explore the 3D map">
+  <div id="o3dStage"></div>
+  <div class="key" id="key2"></div>
+  <div class="coord" id="coord"></div>
+  <div class="ctl">
+    <label>Timeline <input type="range" id="t3d" min="1" max="23" value="23" aria-label="Timeline, leg by leg"></label>
+    <span id="tlab" style="min-width:12em;font-size:14px"></span>
+    <label><input type="checkbox" id="cCause" checked> Split by cause</label>
+    <label><input type="checkbox" id="cAdv" checked> To Moscow</label>
+    <label><input type="checkbox" id="cRet" checked> Back</label>
+    <label><input type="checkbox" id="cLab" checked> Places</label>
+    <button id="reset">Reset view</button>
+    <button class="back">Back to story</button>
+  </div>
+</section>
+
+<section class="ov" id="odead" aria-label="Every man lost, one dot each">
+  <div id="tscroll"><div id="tspace"></div></div>
+  <canvas id="tcv"></canvas>
+  <div class="tleg"><div class="n" id="ttot"></div><div class="lab">men lost from Minard's main column, June to December 1812, one dot each, in order</div><div id="tcauses" style="margin-top:8px"></div><button class="back bk">Back to story</button></div>
+</section>
+<div id="tip" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ================= DATA ================= */
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-GB');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D=(m,d)=>Math.round((Date.UTC(1812,m-1,d)-Date.UTC(1812,0,1))/864e5);
+const dstr=n=>new Date(Date.UTC(1812,0,1)+n*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const PT={Kovno:[23.9,54.9],Vilna:[25.3,54.7],Glubokoye:[27.7,55.2],Vitebsk:[30.2,55.2],Smolensk:[32.0,54.8],Dorogobuzh:[33.3,54.9],Vyazma:[34.3,55.2],Gzhat:[35.0,55.5],Mozhaisk:[36.0,55.5],Moscow:[37.6,55.8],Tarutino:[37.2,55.0],Maloyaroslavets:[36.5,55.0],Orsha:[30.4,54.5],Bobr:[29.2,54.4],Studienka:[28.5,54.3],Molodechno:[26.8,54.3],Smorgon:[26.4,54.5]};
+const CAUSE=['Killed or wounded in battle','Disease, hunger and cold','Taken prisoner','Deserted or left behind'];
+const TONE={a:['#4b0090','#8f00ff','#c07aff','#e2c8ff'],r:['#00557f','#00c2ff','#74d8ff','#c2eeff']};
+// legs of Minard's main column. c = men lost by cause [battle, disease/hunger/cold, captured, deserted/left behind] (modelled, see method note)
+const LEGS=[
+ ['a','Kovno','Vilna',[6,24],[6,28],[0,0,0,0],0,1],
+ ['a','Vilna','Glubokoye',[6,28],[7,18],[2000,70000,3000,65000],0,2],
+ ['a','Glubokoye','Vitebsk',[7,18],[7,28],[6000,42000,2000,35000],0,2],
+ ['a','Vitebsk','Smolensk',[7,28],[8,17],[10000,12000,1000,7000],0,3],
+ ['a','Smolensk','Dorogobuzh',[8,17],[8,24],[1000,2500,500,1000],0,4],
+ ['a','Dorogobuzh','Vyazma',[8,24],[8,29],[1000,7000,900,4000],0,4],
+ ['a','Vyazma','Gzhat',[8,29],[9,1],[500,4000,600,2000],0,4],
+ ['a','Gzhat','Mozhaisk',[9,1],[9,7],[20000,0,0,0],0,4],
+ ['a','Mozhaisk','Moscow',[9,7],[9,14],[0,0,0,0],0,5],
+ ['s','Moscow','Moscow',[9,14],[10,19],[0,0,0,0],0,5],
+ ['r','Moscow','Tarutino',[10,19],[10,21],[0,0,0,0],0,6],
+ ['r','Tarutino','Maloyaroslavets',[10,21],[10,24],[4000,0,0,0],0,6],
+ ['r','Maloyaroslavets','Mozhaisk',[10,24],[10,28],[0,0,0,0],0,6],
+ ['r','Mozhaisk','Vyazma',[10,28],[11,3],[3000,3000,2000,1000],0,6],
+ ['r','Vyazma','Dorogobuzh',[11,3],[11,7],[2000,16000,8000,6000],0,6],
+ ['r','Dorogobuzh','Smolensk',[11,7],[11,9],[1000,11000,3000,3000],0,6],
+ ['r','Smolensk','Orsha',[11,9],[11,19],[3000,3000,6000,1000],0,7],
+ ['r','Orsha','Bobr',[11,19],[11,24],[0,0,0,0],26000,8],
+ ['r','Bobr','Studienka',[11,24],[11,29],[7000,8000,6000,1000],0,8],
+ ['r','Studienka','Molodechno',[11,29],[12,3],[1000,10000,4000,1000],0,9],
+ ['r','Molodechno','Smorgon',[12,3],[12,5],[0,0,0,0],2000,9],
+ ['r','Smorgon','Vilna',[12,5],[12,9],[0,4500,1500,0],0,9],
+ ['r','Vilna','Kovno',[12,9],[12,13],[0,2500,1500,0],0,10]
+].map((l,i)=>{const [ph,a,b,d0,d1,c,join,ch]=l;const p=PT[a],q=PT[b];
+ const R=Math.PI/180,h=Math.sin((q[1]-p[1])*R/2)**2+Math.cos(p[1]*R)*Math.cos(q[1]*R)*Math.sin((q[0]-p[0])*R/2)**2;
+ return {i,ph,a,b,d0:D(...d0),d1:D(...d1),days:D(...d1)-D(...d0),km:Math.round(12742*Math.asin(Math.sqrt(h))),c,lost:c.reduce((s,v)=>s+v,0),join,ch}});
+const TEMP=[[D(10,24),0,'rain'],[D(11,9),-9],[D(11,14),-21],[D(11,24),-11],[D(11,28),-20],[D(12,1),-24],[D(12,6),-30],[D(12,7),-26]];
+const SRC={
+ minard:['Minard, Carte figurative (1869)','https://en.wikipedia.org/wiki/Charles_Joseph_Minard'],
+ wh:["World History Encyclopedia, Napoleon's invasion of Russia","https://www.worldhistory.org/Napoleon's_Invasion_of_Russia/"],
+ msu:['Montana State University, typhus in 1812','https://montana.edu/historybug/napoleon/typhus-russia.html'],
+ hn:['HistoryNet, 1812: the bitter end','https://historynet.com/1812-bitter-end/'],
+ hc:["History.com, Napoleon's disastrous invasion","https://www.history.com/topics/european-history/napoleons-disastrous-invasion-of-russia"],
+ whb:['World History Encyclopedia, Battle of Borodino','https://worldhistory.org/article/2274'],
+ wb:['Wikipedia, Battle of Borodino','https://en.wikipedia.org/wiki/Battle_of_Borodino'],
+ bb:['Britannica, Battle of Borodino','https://www.britannica.com/EBchecked/topic/74349/Battle-of-Borodino'],
+ wm:['Wikipedia, Battle of Maloyaroslavets','https://en.wikipedia.org/wiki/Battle_of_Maloyaroslavets'],
+ wk:['Wikipedia, Battle of Krasnoi','https://en.wikipedia.org/wiki/Battle_of_Krasnoi'],
+ bri:['Britannica, The retreat from Moscow','https://www.britannica.com/event/Napoleonic-Wars/The-retreat-from-Moscow'],
+ wbz:['Wikipedia, Battle of Berezina','https://en.wikipedia.org/wiki/Battle_of_Berezina'],
+ ww:['Weapons and Warfare, the Berezina','https://weaponsandwarfare.com/?p=10214'],
+ wfi:['Wikipedia, French invasion of Russia','https://en.wikipedia.org/wiki/French_invasion_of_Russia']};
+const CH=[
+ {k:'The map',d:'Paris, 20 November 1869',t:'One band, six variables',ph:'i',ter:'plain',men:422000,
+  p1:'Charles Joseph Minard was 88 when he drew Napoleon\'s Russian campaign as a single band of colour. Its width is the army, one millimetre for every 10,000 men. Under it runs the thermometer of the retreat.',
+  p2:'Here the band becomes a landscape. Every leg of the march is a block: as long as the road walked, as wide as the days it took, as tall as the men it cost. In the left column, every man lost is one dot.',
+  wx:'Minard records temperature only for the retreat, in degrees Réaumur.',f:[['Minard\'s scale: 1 mm of band width for every 10,000 men; red going in, black coming back.','minard']]},
+ {k:'The Niemen',d:'24 June 1812 · Kovno',t:'Across the river',ph:'a',ter:'pontoon',men:400000,
+  p1:'The army crosses the Niemen on pontoon bridges near Kovno. Minard\'s band starts at 422,000 men, the main column of the largest army Europe had yet assembled.',
+  p2:'Soon after the crossing, 22,000 men turn north towards Polotsk. They leave the band here, are not counted as lost, and rejoin it five months later at the Berezina.',
+  wx:'High summer. Minard gives no readings for the advance.',f:[['The first line of the invasion force on the Niemen numbered about 449,000 men.','wh'],['22,000 detached north at the start; a combined 26,000 from the northern corps rejoin at Bobr in November.','minard']]},
+ {k:'Vilna to Vitebsk',d:'28 June – 28 July 1812',t:'The summer kills first',ph:'a',ter:'forest',men:175000,
+  p1:'Within a month the column loses more than half its strength without fighting a major battle. Typhus and dysentery spread through the ranks, supply wagons stall in the mud, and hungry men drift off to forage and do not come back.',
+  p2:'This is the tallest block on the map. Most of the men Minard counted as lost were lost in summer, on the way in.',
+  wx:'Heat and dust, then heavy rain that turned the roads to mud.',f:[['One month into the campaign, about 80,000 men had been lost to typhus and dysentery.','msu'],['In the summer rains the army lost some 10,000 horses in the mud.','hn']]},
+ {k:'Smolensk',d:'16–18 August 1812',t:'Smolensk burns',ph:'a',ter:'burning',men:145000,
+  p1:'The Russian armies finally stand and fight at Smolensk, then withdraw and leave the city in flames behind them.',
+  p2:'The French take a city of ash. The road to Moscow lies open, and the column keeps shrinking.',
+  wx:'Late summer heat.',f:[['About 10,000 French and 12,000 Russians were killed or wounded at Smolensk.','whb']]},
+ {k:'Borodino',d:'7 September 1812 · near Mozhaisk',t:'The bloodiest day',ph:'a',ter:'redoubt',men:100000,
+  p1:'West of Mozhaisk the Russians give battle at Borodino. The Grande Armée holds the field and loses tens of thousands of men in a single day.',
+  p2:'Minard\'s band narrows by only 20,000 across the battle, less than historians estimate. We follow Minard\'s band and flag the gap.',
+  wx:'Early autumn, dry.',f:[['French losses at Borodino: 28,000–35,000 killed, wounded or captured.','wb'],['Britannica puts French losses at about 30,000.','bb']]},
+ {k:'Moscow',d:'14 September – 19 October 1812',t:'Thirty-five days in an empty city',ph:'a',ter:'moscow',men:100000,
+  p1:'Napoleon enters a Moscow its people have left. Fire sweeps the city. He waits five weeks for a peace offer that never comes.',
+  p2:'On the map this is a flat slab: no distance and no losses in Minard\'s count, only time.',
+  wx:'Mild autumn; the army stays too long.',f:[['Most residents had fled, leaving liquor in quantity but little food.','hc']]},
+ {k:'Retreat begins',d:'19 October – 9 November 1812',t:'Back down the stripped road',ph:'r',ter:'mud',men:37000,
+  p1:'Blocked at Maloyaroslavets on 24 October, the army turns back onto the road it came in by, a road already stripped of food. Rain on the 24th; frost by early November.',
+  p2:'Between Vyazma and Smolensk the column loses another 50,000. Men who fall behind are picked off by Cossacks and armed peasants.',
+  wx:'Rain on 24 Oct, then −9°R (−11°C) on 9 Nov.',f:[['At Maloyaroslavets the French lost 6,000–8,000 killed and wounded.','wm']]},
+ {k:'Smolensk to Orsha',d:'9–19 November 1812',t:'Krasnoi',ph:'r',ter:'snow',men:24000,
+  p1:'The army leaves Smolensk at −21°R, about −26°C. Around Krasnoi, Russian attacks cut the strung-out columns apart and take thousands of prisoners, almost all of them stragglers.',
+  p2:'Marshal Ney\'s rearguard, cut off, escapes only by crossing the Dnieper on unsafe ice.',
+  wx:'−21°R (−26°C) on 14 Nov.',f:[['At Krasnoi the French lost 6,000–13,000 killed or wounded and about 26,000 prisoners, mostly stragglers.','wk'],['Ney escaped across the ice of the Dnieper with heavy losses.','bri']]},
+ {k:'The Berezina',d:'19–29 November 1812 · Studienka',t:'The crossing',ph:'r',ter:'bridges',men:28000,
+  p1:'The Russians have taken the bridge at Borisov. Engineers build two trestle bridges at Studienka, working in freezing water, while the army crosses under fire. The northern corps rejoin and the band widens to 50,000.',
+  p2:'Then it is cut almost in half. Thousands of soldiers and civilian camp followers drown, freeze or are taken at the bridges.',
+  wx:'−11°R on 24 Nov; −20°R (−25°C) on 28 Nov.',f:[['Before the crossing: about 49,000 combatants and 40,000 stragglers.','wbz'],['Some 20,000 soldiers and around 35,000 civilians are thought to have died at the Berezina.','ww']]},
+ {k:'To Vilna',d:'29 November – 9 December 1812',t:'Thirty degrees below',ph:'r',ter:'snowforest',men:8000,cold:1,
+  p1:'On 5 December Napoleon leaves the army at Smorgon and races for Paris. The next day Minard\'s thermometer reads −30°R, about −38°C, the coldest point on the map.',
+  p2:'Men die in their sleep around the fires. By Vilna, 8,000 remain in the band.',
+  wx:'−24°R on 1 Dec; −30°R (−38°C) on 6 Dec.',f:[['−30° Réaumur is about −38°C or −36°F.','minard']]},
+ {k:'The Niemen again',d:'9–13 December 1812 · Kovno',t:'Back across the river',ph:'r',ter:'iceriver',men:4000,
+  p1:'A few thousand men recross the Niemen where the campaign began less than six months earlier.',
+  p2:'Minard\'s band ends here, at 4,000, about one man in a hundred of those who set out.',
+  wx:'−26°R (−33°C) on 7 Dec.',f:[['Of the 50,000 men of the Army of Italy, about 2,500 survived.','hn']]},
+ {k:'The toll',d:'Epilogue',t:'Every dot a man',ph:'i',ter:'field',men:4000,
+  p1:'',p2:'',wx:'',f:[['For the whole campaign, historians estimate about 100,000 killed in action, 200,000 dead of other causes, 50,000 left sick, 50,000 deserted and 100,000 taken prisoner.','bri']]}
+];
+// derived chapter numbers
+CH.forEach((c,i)=>{const L=LEGS.filter(l=>l.ch===i);c.legs=L;c.lost=L.reduce((s,l)=>s+l.lost,0);c.km=L.reduce((s,l)=>s+l.km,0);
+ c.days=L.length?L[L.length-1].d1-L[0].d0:0;c.cause=[0,1,2,3].map(k=>L.reduce((s,l)=>s+l.c[k],0));c.join=L.reduce((s,l)=>s+l.join,0)});
+let acc=0;CH.forEach(c=>{c.start=acc;acc+=c.lost;c.cum=acc});
+const TOTAL=acc;
+CH[11].p1=`${fmt(TOTAL)} men left Minard's main column and never returned to it: killed or wounded in battle, dead of disease, hunger and cold, taken prisoner, deserted or left behind.`;
+CH[11].p2='Historians put the losses of the whole campaign, flanking corps included, higher still: around half a million. The column on the left now holds every man in Minard\'s count, one dot each.';
+// one entry per man: phase + cause colour, and which leg
+const hexU=h=>{const n=parseInt(h.slice(1),16);return (255<<24|(n&255)<<16|(n>>8&255)<<8|(n>>16))>>>0};
+const TONEU={a:TONE.a.map(hexU),r:TONE.r.map(hexU)};
+const DCOL=new Uint32Array(TOTAL),DLEG=new Uint8Array(TOTAL),DCAU=new Uint8Array(TOTAL);
+{let n=0;LEGS.forEach(l=>{for(let k=0;k<4;k++){const u=TONEU[l.ph==='r'?'r':'a'][k];for(let j=0;j<l.c[k];j++){DCOL[n]=u;DLEG[n]=l.i;DCAU[n]=k;n++}}})}
+
+/* ================= SOUND ================= */
+const S={on:false,ctx:null};
+function initAudio(){
+ const C=new (window.AudioContext||window.webkitAudioContext)();S.ctx=C;
+ const master=C.createGain();master.gain.value=0;master.connect(C.destination);S.master=master;
+ const comp=C.createDynamicsCompressor();comp.connect(master);
+ const ir=C.createBuffer(2,C.sampleRate*3,C.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
+ const rev=C.createConvolver();rev.buffer=ir;const rg=C.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(comp);S.rev=rev;S.out=comp;
+ // drone pad
+ const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;lp.Q.value=.4;lp.connect(comp);lp.connect(rev);S.lp=lp;
+ [[110,0],[164.81,3],[220,-4],[246.94,5]].forEach(([f,dt],i)=>{const o=C.createOscillator();o.type=i%2?'sine':'triangle';o.frequency.value=f;o.detune.value=dt;
+  const g=C.createGain();g.gain.value=.018;const lfo=C.createOscillator();lfo.frequency.value=.05+i*.023;const lg=C.createGain();lg.gain.value=.01;lfo.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(lp);o.start();lfo.start()});
+ // air and wind
+ const nb=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const nd=nb.getChannelData(0);let b=0;for(let i=0;i<nd.length;i++){b=.98*b+.02*(Math.random()*2-1);nd[i]=b*4}
+ S.noise=nb;
+ const ns=C.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.6;
+ const wg=C.createGain();wg.gain.value=.006;ns.connect(bp);bp.connect(wg);wg.connect(comp);ns.start();S.wind=wg;S.windF=bp;
+ const wl=C.createOscillator();wl.frequency.value=.09;const wlg=C.createGain();wlg.gain.value=260;wl.connect(wlg);wlg.connect(bp.frequency);wl.start();
+ (function tw(){if(S.on)twinkle();setTimeout(tw,500+Math.random()*1900)})();
+}
+function twinkle(g=.03){const C=S.ctx;if(!C)return;const t=C.currentTime;const fs=[1318.5,1567.98,1760,1975.53,2349.32,2637.02,3135.96];
+ const o=C.createOscillator();o.type='sine';o.frequency.value=fs[Math.random()*fs.length|0];const e=C.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.006);e.gain.exponentialRampToValueAtTime(.0001,t+1.3);
+ const p=C.createStereoPanner?C.createStereoPanner():null;o.connect(e);if(p){p.pan.value=Math.random()*1.6-.8;e.connect(p);p.connect(S.out);p.connect(S.rev)}else{e.connect(S.out);e.connect(S.rev)}o.start(t);o.stop(t+1.4)}
+let lastTick=0;
+function tick(level=1){const C=S.ctx;if(!S.on||!C)return;const now=performance.now();if(now-lastTick<42)return;lastTick=now;const t=C.currentTime;
+ const s=C.createBufferSource();s.buffer=S.noise;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=2600+Math.random()*2600;f.Q.value=9;
+ const g=C.createGain();g.gain.setValueAtTime(.07*level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.035);s.connect(f);f.connect(g);g.connect(S.out);g.connect(S.rev);s.start(t,Math.random());s.stop(t+.05)}
+function soundCold(on){if(!S.ctx)return;const t=S.ctx.currentTime;S.wind.gain.setTargetAtTime(on?.05:.006,t,1.2);S.lp.frequency.setTargetAtTime(on?260:520,t,1.5)}
+function toggleSound(){if(!S.ctx)initAudio();S.on=!S.on;S.ctx.resume();S.master.gain.setTargetAtTime(S.on?.9:0,S.ctx.currentTime,.4);
+ $('snd').firstChild.textContent=S.on?'Sound: on':'Sound: off';$('snd').setAttribute('aria-pressed',String(S.on));$('hint').style.opacity=0;if(S.on){twinkle(.04);soundCold(document.body.classList.contains('cold'))}}
+$('snd').addEventListener('click',toggleSound);
+setTimeout(()=>{$('hint').style.opacity=0},9000);
+let scrAcc=0,lastY=scrollY;addEventListener('scroll',()=>{scrAcc+=Math.abs(scrollY-lastY);lastY=scrollY;if(scrAcc>110){scrAcc=0;tick(.35)}},{passive:true});
+
+/* ================= PIXEL EFFECTS ================= */
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+function pixelTitle(h){
+ if(RM||h.dataset.px||!h.clientWidth){h.classList.remove('pxw');return}h.dataset.px=1;
+ const cs=getComputedStyle(h),font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,W=h.clientWidth,fs=parseFloat(cs.fontSize),lh=parseFloat(cs.lineHeight)||fs*1.1;
+ const o=document.createElement('canvas').getContext('2d');o.font=font;
+ const lines=[];let cur='';h.textContent.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(o.measureText(t).width>W&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur);
+ const H=Math.ceil(lines.length*lh+fs*.35);o.canvas.width=W;o.canvas.height=H;o.font=font;o.fillStyle='#000';o.textBaseline='alphabetic';
+ lines.forEach((l,i)=>o.fillText(l,0,i*lh+fs*.92));
+ const d=o.getImageData(0,0,W,H).data,P=2,pts=[];
+ for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)if(d[(y*W+x)*4+3]>110)pts.push({x,y,sx:x+(Math.random()-.5)*W*.6,sy:y+(Math.random()-.5)*260,dl:Math.random()*750+(x/W)*350});
+ const cv=document.createElement('canvas'),r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;Object.assign(cv.style,{position:'absolute',left:0,top:0,width:W+'px',height:H+'px',pointerEvents:'none'});
+ h.appendChild(cv);const c=cv.getContext('2d');c.scale(r,r);const col=getComputedStyle(h.parentElement).color;h.style.color='transparent';const t0=performance.now(),dur=1500;
+ (function fr(t){const e=t-t0;c.clearRect(0,0,W,H);c.fillStyle=col;let done=true;
+  for(const p of pts){let k=Math.min(1,Math.max(0,(e-p.dl)/dur));if(k<1)done=false;k=1-Math.pow(1-k,3);c.globalAlpha=Math.min(1,k*2.2);c.fillRect(p.sx+(p.x-p.sx)*k,p.sy+(p.y-p.sy)*k,1.6,1.6)}
+  if(!done){requestAnimationFrame(fr);if(Math.random()<.25)tick(.25)}else{h.classList.remove('pxw');h.style.transition='color .6s';h.style.color='';cv.style.transition='opacity .45s';cv.style.opacity=0;setTimeout(()=>cv.remove(),500)}})(t0);
+}
+function dissolve(el,delay=0){
+ const show=()=>el.classList.remove('pxp');if(RM||el.dataset.px){show();return}el.dataset.px=1;const W=el.clientWidth,H=el.clientHeight;if(!W||!H){show();return}
+ const cv=document.createElement('canvas'),r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;Object.assign(cv.style,{position:'absolute',left:0,top:0,width:W+'px',height:H+'px',pointerEvents:'none'});
+ el.appendChild(cv);const c=cv.getContext('2d');c.scale(r,r);const P=4,bg=css('--bg')||'#fff';const cells=[];
+ for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P)cells.push([x,y,Math.random()]);cells.sort((a,b)=>a[2]-b[2]);
+ c.fillStyle=bg;c.fillRect(0,0,W,H);show();let i=0;const t0=performance.now()+delay,dur=700;
+ (function fr(t){if(t<t0){requestAnimationFrame(fr);return}const k=Math.min(1,(t-t0)/dur),to=Math.floor(cells.length*k);for(;i<to;i++)c.clearRect(cells[i][0],cells[i][1],P,P);
+  if(k<1)requestAnimationFrame(fr);else cv.remove()})(performance.now());
+}
+const resolveSVG=s=>s.replace(/currentColor/g,css('--ink')).replace(/var\(--(\w+)\)/g,(m,v)=>css('--'+v)||'#000');
+async function pixelSVG(host,svg,anim){
+ host.innerHTML=svg;if(RM||!anim)return;const el=host.querySelector('svg');if(!el)return;const W=host.clientWidth,H=Math.round(el.getBoundingClientRect().height);if(!W||!H)return;
+ el.style.opacity=0;
+ let str=resolveSVG(svg).replace('<svg ',`<svg width="${W}" height="${H}" `);if(!/xmlns=/.test(str))str=str.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+ try{await img.decode()}catch(e){el.style.opacity=1;return}
+ if(!host.contains(el))return;
+ const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');ox.drawImage(img,0,0,W,H);const d=ox.getImageData(0,0,W,H).data;
+ const P=3,pts=[];for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P){const j=(y*W+x)*4;if(d[j+3]>60){pts.push({x,y,c:`rgb(${d[j]},${d[j+1]},${d[j+2]})`,dl:Math.random()*380+(y/H)*120})}}
+ const cv=document.createElement('canvas'),r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;cv.style.width=W+'px';cv.style.height=H+'px';host.appendChild(cv);const c=cv.getContext('2d');c.scale(r,r);
+ const t0=performance.now(),dur=520;
+ (function fr(t){if(!host.contains(cv))return;const e=t-t0;c.clearRect(0,0,W,H);let done=true;
+  for(const p of pts){let k=Math.min(1,Math.max(0,(e-p.dl)/dur));if(k<1)done=false;if(k<=0)continue;k=1-Math.pow(1-k,3);c.globalAlpha=k;c.fillStyle=p.c;c.fillRect(p.x,p.y-(1-k)*26,2.2,2.2)}
+  if(!done)requestAnimationFrame(fr);else{el.style.opacity=1;cv.style.transition='opacity .35s';cv.style.opacity=0;setTimeout(()=>cv.remove(),400)}})(t0);
+}
+
+/* ================= LEDGER VISUALS ================= */
+const TERCAP={plain:'Minard\'s band, laid on the ground',pontoon:'Pontoon bridges over the Niemen',forest:'Forest, marsh and dust roads',burning:'A walled city on fire',redoubt:'Earthwork redoubts and guns',moscow:'Moscow\'s domes, burning',mud:'Rain, mud and abandoned carts',snow:'Snow on the road, ice on the Dnieper',bridges:'Trestle bridges over the Berezina',snowforest:'Bivouac fires in the snow forest',iceriver:'The Niemen, frozen',field:'Every dot a man'};
+let tileN=0;
+function tile(ter){
+ const id='t'+(++tileN),W=300,H=236,cx=150,cy=104,s=86,ink='currentColor',pa='var(--paper)',hl='var(--hair)',mu='var(--mute)';
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const P=(x,y,z=0)=>[cx+(x-y)*s*.866,cy+(x+y)*s*.5-z];
+ const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ const pl=(a,f,ex='')=>`<polygon points="${pts(a)}" fill="${f}" stroke="${ink}" stroke-width="1.1" stroke-linejoin="round" ${ex}/>`;
+ const ln=(a,b,ex='')=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${ink}" stroke-width="1" ${ex}/>`;
+ const HT=`url(#${id}h)`,HT2=`url(#${id}g)`;
+ const snowy=['snow','snowforest','bridges','iceriver','field'].includes(ter);
+ const T=18; // slab thickness
+ let back='',items=[],front='';
+ const add=(depth,svg)=>items.push([depth,svg]);
+ // slab
+ const dn=p=>[p[0],p[1]+T];
+ back+=pl([P(-1,1),P(1,1),dn(P(1,1)),dn(P(-1,1))],hl);
+ back+=pl([P(1,-1),P(1,1),dn(P(1,1)),dn(P(1,-1))],HT);
+ back+=pl([P(-1,-1),P(1,-1),P(1,1),P(-1,1)],ter==='mud'?'#ece9e4':pa);
+ // strata lines in the soil
+ for(const f of [.35,.7]){back+=ln([P(-1,1)[0],P(-1,1)[1]+T*f],[P(1,1)[0],P(1,1)[1]+T*f],`stroke-opacity=".35"`)}
+ // faint iso grid on the ground
+ for(let k=-.5;k<=.51;k+=.5){back+=ln(P(k,-1),P(k,1),'stroke-opacity=".12"')+ln(P(-1,k),P(1,k),'stroke-opacity=".12"')}
+ // pieces
+ const tree=(x,y,h=30,sn)=>{const b=P(x,y),w=h*.32;let g=`<line x1="${b[0]}" y1="${b[1]}" x2="${b[0]}" y2="${b[1]-h*.25}" stroke="${ink}" stroke-width="1.6"/>`;
+  [[.2,1],[.55,.75]].forEach(([o,k])=>{const y0=b[1]-h*o,top=b[1]-h,ww=w*k;g+=pl([[b[0]-ww,y0],[b[0]+ww,y0],[b[0],top]],pa)+pl([[b[0],y0],[b[0]+ww,y0],[b[0],top]],HT)});
+  if(sn)g+=pl([[b[0]-w*.4,b[1]-h*.78],[b[0]+w*.4,b[1]-h*.78],[b[0],b[1]-h]],pa);
+  g=`<ellipse cx="${b[0]+5}" cy="${b[1]+1}" rx="${w*.9}" ry="${w*.35}" fill="${ink}" fill-opacity=".12"/>`+g;add(x+y,g)};
+ const house=(x,y,w,d,h,r,fire,dome)=>{const A=P(x-w,y-d),B=P(x+w,y-d),C=P(x+w,y+d),Dd=P(x-w,y+d),u=(p,z)=>[p[0],p[1]-z];
+  let g=pl([Dd,C,u(C,h),u(Dd,h)],pa)+pl([C,B,u(B,h),u(C,h)],HT);
+  // windows
+  for(const t of [.3,.7]){const wx=Dd[0]+(C[0]-Dd[0])*t,wy=Dd[1]+(C[1]-Dd[1])*t-h*.45;g+=`<rect x="${(wx-1.5).toFixed(1)}" y="${(wy-3).toFixed(1)}" width="3" height="5" fill="${fire?'#ff7a00':ink}"/>`}
+  if(r){const R1=P(x-w,y,h+r),R2=P(x+w,y,h+r);g+=pl([u(Dd,h),u(C,h),R2,R1],fire?'#2a2a2a':pa)+pl([u(C,h),u(B,h),R2],HT);if(fire)g+=pl([u(Dd,h),u(C,h),R2,R1],'none','stroke-dasharray="2 3"')}
+  else g+=pl([u(A,h),u(B,h),u(C,h),u(Dd,h)],pa);
+  if(dome){const t=P(x,y,h),dw=20;g+=`<rect x="${t[0]-dw*.45}" y="${t[1]-10}" width="${dw*.9}" height="10" fill="${pa}" stroke="${ink}"/>`+
+   `<path d="M${t[0]-dw*.55},${t[1]-10} C${t[0]-dw*.7},${t[1]-24} ${t[0]-3},${t[1]-26} ${t[0]},${t[1]-36} C${t[0]+3},${t[1]-26} ${t[0]+dw*.7},${t[1]-24} ${t[0]+dw*.55},${t[1]-10} Z" fill="#8f00ff" stroke="${ink}"/>`+
+   `<path d="M${t[0]},${t[1]-36} C${t[0]+3},${t[1]-26} ${t[0]+dw*.7},${t[1]-24} ${t[0]+dw*.55},${t[1]-10} L${t[0]},${t[1]-10}Z" fill="${HT}"/><line x1="${t[0]}" y1="${t[1]-36}" x2="${t[0]}" y2="${t[1]-44}" stroke="${ink}" stroke-width="1.3"/><line x1="${t[0]-3}" y1="${t[1]-41}" x2="${t[0]+3}" y2="${t[1]-41}" stroke="${ink}" stroke-width="1.3"/>`}
+  if(fire){const t=P(x,y,h+(r||0));g+=flame(t[0],t[1]+2,14)+smoke(t[0]+4,t[1]-12)}
+  add(x+y+.01,g)};
+ const flame=(x,y,h)=>`<path d="M${x-7},${y} C${x-9},${y-h*.6} ${x-2},${y-h*.6} ${x-1},${y-h} C${x+3},${y-h*.55} ${x+9},${y-h*.6} ${x+7},${y} Z" fill="#ff1fa9" stroke="${ink}" stroke-width=".9"/><path d="M${x-3},${y} C${x-4},${y-h*.4} ${x},${y-h*.45} ${x},${y-h*.65} C${x+2},${y-h*.4} ${x+4},${y-h*.35} ${x+3},${y} Z" fill="#ff7a00"/>`;
+ const smoke=(x,y)=>[[0,0,7],[6,-11,9],[1,-24,11],[9,-38,12]].map(([dx,dy,r])=>`<circle cx="${x+dx}" cy="${y+dy}" r="${r}" fill="${mu}" fill-opacity=".22"/>`).join('');
+ const river=(y0,y1,ice)=>{const wat=ice?'#dff6ff':'#00c2ff';back+=pl([P(-1,y0,.5),P(1,y0,.5),P(1,y1,.5),P(-1,y1,.5)],wat);
+  back+=pl([P(1,y0),P(1,y1),dn(P(1,y1)).map((v,i)=>i?v-T*.35:v),dn(P(1,y0)).map((v,i)=>i?v-T*.35:v)],wat);
+  for(let i=0;i<9;i++){const x=-.9+rnd()*1.8,y=y0+.04+rnd()*(y1-y0-.08);back+=ice?ln(P(x,y),P(x+.08,y+.05),`stroke-width=".8"`)+ln(P(x+.08,y+.05),P(x+.05,y+.11),`stroke-width=".8"`):`<line x1="${P(x,y)[0]}" y1="${P(x,y)[1]}" x2="${P(x+.14,y)[0]}" y2="${P(x+.14,y)[1]}" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`}};
+ const route=(y=.68)=>{front+=`<polyline points="${pts([P(-1,y,1),P(-.3,y-.04,1),P(.4,y+.03,1),P(1,y,1)])}" fill="none" stroke="#ff1fa9" stroke-width="2" stroke-dasharray="5 4"/>`};
+ const snowfall=n=>{for(let i=0;i<n;i++){const x=12+rnd()*(W-24),y=4+rnd()*(H*.62);front+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="2.2" height="2.2" fill="${ink}" fill-opacity="${(.35+rnd()*.6).toFixed(2)}"/>`}};
+ const drift=(x,y,w)=>{const b=P(x,y);add(x+y-.2,`<path d="M${b[0]-w},${b[1]} Q${b[0]-w*.3},${b[1]-9} ${b[0]},${b[1]-5} T${b[0]+w},${b[1]}" fill="${pa}" stroke="${ink}" stroke-width="1"/>`)};
+ const fire=(x,y)=>{const b=P(x,y);add(x+y,`<ellipse cx="${b[0]}" cy="${b[1]}" rx="11" ry="5" fill="${mu}" fill-opacity=".3" stroke="${ink}" stroke-width=".8"/>`+flame(b[0],b[1],16)+smoke(b[0]+3,b[1]-20))};
+ // terrain recipes
+ if(ter==='plain'){ // Minard's band on the ground
+  back+=pl([P(-.95,-.05,1),P(.95,.08,1),P(.95,.12,1),P(-.95,.42,1)],'#8f00ff');
+  back+=pl([P(-.95,.5,1),P(.95,.2,1),P(.95,.23,1),P(-.95,.52,1)],'#0a0a0a');
+  for(let i=0;i<5;i++){const x=-.8+i*.4;back+=`<text x="${P(x,.75)[0]}" y="${P(x,.75)[1]}" font-size="10" fill="${ink}" text-anchor="middle">${[0,-9,-21,-20,-30][i]}°</text>`}
+  back+=`<polyline points="${pts([P(-.8,.68),P(-.4,.8),P(0,.92),P(.4,.9),P(.8,1)])}" fill="none" stroke="#00c2ff" stroke-width="1.6"/>`}
+ if(ter==='pontoon'||ter==='iceriver'){const ice=ter==='iceriver';river(-.3,.12,ice);
+  [-.55,.05,.6].forEach(x=>{if(!ice||x>0){add(x-.1,pl([P(x,-.45,4),P(x+.12,-.45,4),P(x+.12,.3,4),P(x,.3,4)],pa)+[ -.2,0].map(y=>{const b=P(x+.06,y);return `<ellipse cx="${b[0]}" cy="${b[1]+1}" rx="9" ry="4" fill="${pa}" stroke="${ink}"/>`}).join(''))}});
+  [[-.7,-.75],[-.3,-.8],[.4,-.7],[.75,-.55],[-.8,.5],[.7,.45]].forEach(([x,y])=>tree(x,y,24,ice));
+  if(ice){snowfall(40);drift(-.4,.5,22);drift(.3,.85,18)}route(.7)}
+ if(ter==='forest'){[[-.75,-.6],[-.4,-.8],[-.1,-.55],[.3,-.75],[.65,-.45],[.8,-.1],[-.75,.0],[-.45,-.2],[.45,-.1],[.1,.1],[-.55,.35],[.75,.3]].forEach(([x,y])=>tree(x,y,26+rnd()*12));
+  // marsh
+  back+=`<ellipse cx="${P(.1,.35)[0]}" cy="${P(.1,.35)[1]}" rx="38" ry="12" fill="#c2eeff" stroke="${ink}"/>`;for(let i=0;i<6;i++){const b=P(-.05+i*.06,.35);back+=`<path d="M${b[0]},${b[1]} l-2,-8 M${b[0]},${b[1]} l2,-9" stroke="${ink}" stroke-width=".9"/>`}
+  // sun and heat
+  front+=`<circle cx="${W-38}" cy="26" r="11" fill="none" stroke="${ink}"/>`+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return `<line x1="${W-38+Math.cos(a)*15}" y1="${26+Math.sin(a)*15}" x2="${W-38+Math.cos(a)*20}" y2="${26+Math.sin(a)*20}" stroke="${ink}"/>`}).join('');route(.7)}
+ if(ter==='burning'||ter==='moscow'){
+  if(ter==='burning'){// walls
+   [-.85].forEach(y=>{for(let x=-.85;x<.8;x+=.34){const a=P(x,y),b=P(x+.3,y);add(x+y,pl([a,b,[b[0],b[1]-12],[a[0],a[1]-12]],pa)+[0,.33,.66].map(t=>`<rect x="${(a[0]+(b[0]-a[0])*t+2).toFixed(1)}" y="${(a[1]+(b[1]-a[1])*t-16).toFixed(1)}" width="5" height="4" fill="${pa}" stroke="${ink}" stroke-width=".8"/>`).join(''))}})}
+  const hs=ter==='moscow'?[[-.45,-.4,.14,.12,26,0,1,1],[.1,-.5,.13,.13,40,0,0,1],[.5,-.15,.12,.1,22,10,1,0],[-.3,.2,.14,.1,18,10,1,0],[.25,.25,.1,.12,30,0,0,1]]:[[-.4,-.3,.14,.1,22,10,1,0],[.05,-.45,.12,.12,30,12,0,0],[.45,-.2,.12,.1,20,9,1,0],[-.3,.25,.1,.14,16,9,0,0],[.3,.2,.14,.1,24,10,1,0]];
+  hs.forEach(h=>house(...h));route(.72)}
+ if(ter==='redoubt'){[[-.4,-.25],[.35,.15]].forEach(([x,y],j)=>{const q=.36,t=.22,hh=16,B0=[P(x-q,y-q),P(x+q,y-q),P(x+q,y+q),P(x-q,y+q)],B1=[P(x-t,y-t,hh),P(x+t,y-t,hh),P(x+t,y+t,hh),P(x-t,y+t,hh)];
+   let g=pl([B0[3],B0[2],B1[2],B1[3]],pa)+pl([B0[2],B0[1],B1[1],B1[2]],HT)+pl(B1,'#ece9e4');
+   const c=P(x,y,hh);g+=`<line x1="${c[0]-4}" y1="${c[1]-3}" x2="${c[0]+14}" y2="${c[1]-9}" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${c[0]-3}" cy="${c[1]}" r="4.5" fill="${pa}" stroke="${ink}"/>`;
+   if(!j)g+=`<line x1="${c[0]-12}" y1="${c[1]}" x2="${c[0]-12}" y2="${c[1]-30}" stroke="${ink}" stroke-width="1.2"/><path d="M${c[0]-12},${c[1]-30} l14,4 l-14,4z" fill="#ff1fa9" stroke="${ink}" stroke-width=".8"/>`;
+   g+=`<circle cx="${c[0]+22}" cy="${c[1]-14}" r="8" fill="${mu}" fill-opacity=".25"/><circle cx="${c[0]+32}" cy="${c[1]-20}" r="6" fill="${mu}" fill-opacity=".2"/>`;add(x+y,g)});
+  [[.7,-.7],[.8,-.3],[-.8,.5],[-.6,.75]].forEach(([x,y])=>tree(x,y,22));route(.75)}
+ if(ter==='mud'){back+=pl([P(-1,.3,.5),P(1,.3,.5),P(1,.62,.5),P(-1,.62,.5)],'#d9d4cc');
+  [.38,.54].forEach(y=>back+=`<polyline points="${pts([P(-1,y,1),P(-.5,y+.03,1),P(0,y-.02,1),P(.5,y+.03,1),P(1,y,1)])}" fill="none" stroke="${ink}" stroke-width="1"/>`);
+  [[-.5,.46,14],[.35,.45,18],[.75,.2,10]].forEach(([x,y,r])=>back+=`<ellipse cx="${P(x,y)[0]}" cy="${P(x,y)[1]}" rx="${r}" ry="${r*.42}" fill="#c2eeff" stroke="${ink}" stroke-width=".9"/>`);
+  // abandoned cart
+  {const x=-.15,y=-.05,g=[P(x-.2,y-.08,10),P(x+.2,y-.08,10),P(x+.2,y+.08,10),P(x-.2,y+.08,10)];let s2=pl([P(x-.2,y+.08,10),P(x+.2,y+.08,10),P(x+.2,y+.08,22),P(x-.2,y+.08,22)],pa)+pl(g.map(p=>[p[0],p[1]-12]),'#ece9e4');
+   [[x-.12,y+.12],[x+.12,y+.12]].forEach(([wx,wy],k)=>{const b=P(wx,wy,8);s2+=k?`<ellipse cx="${b[0]+16}" cy="${b[1]+10}" rx="9" ry="4" fill="none" stroke="${ink}" stroke-width="1.4"/>`:`<ellipse cx="${b[0]}" cy="${b[1]}" rx="8" ry="9" fill="none" stroke="${ink}" stroke-width="1.6"/><line x1="${b[0]-8}" y1="${b[1]}" x2="${b[0]+8}" y2="${b[1]}" stroke="${ink}"/>`});add(x+y,s2)}
+  [[-.75,-.6],[-.35,-.8],[.55,-.6],[.8,-.25]].forEach(([x,y])=>tree(x,y,24));
+  for(let i=0;i<28;i++){const x=10+rnd()*(W-20),y=4+rnd()*90;front+=`<line x1="${x}" y1="${y}" x2="${x-4}" y2="${y+10}" stroke="#00c2ff" stroke-width="1.2"/>`}route(.46)}
+ if(ter==='snow'){river(-.75,-.45,true);drift(-.5,.0,26);drift(.3,-.1,30);drift(.55,.45,22);drift(-.2,.55,20);
+  [[-.85,.2],[.85,-.2],[.8,.6]].forEach(([x,y])=>tree(x,y,22,1));
+  for(let i=0;i<14;i++){const b=P(-.9+i*.13,.68+(i%2)*.04);front+=`<ellipse cx="${b[0]}" cy="${b[1]}" rx="1.6" ry="1" fill="${ink}"/>`}
+  {const b=P(.05,.3);add(.35,`<line x1="${b[0]-14}" y1="${b[1]+4}" x2="${b[0]+16}" y2="${b[1]-6}" stroke="${ink}" stroke-width="2"/><circle cx="${b[0]-18}" cy="${b[1]+8}" r="7" fill="none" stroke="${ink}" stroke-width="1.4"/>`)}
+  snowfall(70)}
+ if(ter==='bridges'){river(-.38,.12,false);for(let i=0;i<6;i++){const x=-.9+rnd()*1.8,y=-.3+rnd()*.35,b=P(x,y);back+=`<polygon points="${b[0]-8},${b[1]} ${b[0]},${b[1]-3} ${b[0]+9},${b[1]} ${b[0]},${b[1]+3}" fill="#fff" stroke="${ink}" stroke-width=".8"/>`}
+  [-.45,.35].forEach(x=>{let g=pl([P(x,-.52,9),P(x+.13,-.52,9),P(x+.13,.26,9),P(x,.26,9)],pa);for(let y=-.45;y<=.2;y+=.13){const a=P(x+.01,y,9),b=P(x+.01,y,0),c=P(x+.12,y,9),d=P(x+.12,y,0);g=ln(a,b,'stroke-width="1.3"')+ln(c,d,'stroke-width="1.3"')+g}
+   g+=ln(P(x,-.52,9),P(x,.26,9))+ln(P(x+.13,-.52,9),P(x+.13,.26,9));add(x-.1,g)});
+  [[-.8,-.75],[-.3,-.8],[.4,-.75],[.8,-.6],[-.8,.55],[.7,.55],[.15,.7]].forEach(([x,y])=>tree(x,y,22,1));snowfall(50);route(.62)}
+ if(ter==='snowforest'){[[-.8,-.7],[-.45,-.85],[-.1,-.65],[.3,-.85],[.65,-.6],[.85,-.25],[-.8,-.25],[.8,.2],[-.75,.45],[-.35,.7],[.4,.75]].forEach(([x,y])=>tree(x,y,24+rnd()*14,1));
+  fire(-.1,.05);fire(.35,.3);drift(-.45,.2,20);snowfall(110);route(.62)}
+ if(ter==='field'){for(let i=0;i<22;i++)for(let j=0;j<22;j++){const x=-.93+i*.088,y=-.93+j*.088,b=P(x,y);back+=`<rect x="${(b[0]-1.1).toFixed(1)}" y="${(b[1]-1.1).toFixed(1)}" width="2.2" height="2.2" fill="${(i+j*22)<300?'#8f00ff':'#00c2ff'}"/>`}}
+ items.sort((a,b)=>a[0]-b[0]);
+ const defs=`<defs><pattern id="${id}h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="${hl}"/><line x1="0" y1="0" x2="0" y2="4" stroke="${ink}" stroke-width=".7"/></pattern></defs>`;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${TERCAP[ter]||ter}" style="color:var(--ink)">${defs}${back}${items.map(i=>i[1]).join('')}${front}</svg>`;
+}
+function causeBar(c,ph){
+ const W=300,H=118,tot=c.lost;if(!tot)return `<svg viewBox="0 0 ${W} 44" role="img" aria-label="No losses"><rect x="0.5" y="8.5" width="${W-1}" height="20" fill="none" stroke="currentColor" stroke-dasharray="4 3"/><text x="${W/2}" y="23" font-size="12" text-anchor="middle" fill="currentColor">No losses in Minard's count</text></svg>`;
+ const tn=TONE[ph==='r'?'r':'a'];let x=0,g='',rows='';
+ c.cause.forEach((v,k)=>{const w=(W-1)*v/tot;if(w>0)g+=`<rect x="${(x+.5).toFixed(1)}" y="2.5" width="${w.toFixed(1)}" height="26" fill="${tn[k]}" stroke="currentColor"/>`;x+=w;
+  rows+=`<rect x="0" y="${42+k*19}" width="11" height="11" fill="${tn[k]}" stroke="currentColor"/><text x="18" y="${52+k*19}" font-size="12.5" fill="currentColor">${CAUSE[k]}</text><text x="${W}" y="${52+k*19}" font-size="12.5" text-anchor="end" fill="currentColor">${fmt(v)}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Men lost this chapter by cause" style="color:var(--ink)">${g}${rows}</svg>`;
+}
+function weather(i){
+ const W=300,H=150,l=30,r=34,t=14,b=26,x0=D(10,19),x1=D(12,14);
+ const X=d=>l+(W-l-r)*(d-x0)/(x1-x0),Y=v=>t+(H-t-b)*(-v)/32;
+ const cur=CH[i].legs.length?[CH[i].legs[0].d0,CH[i].legs[CH[i].legs.length-1].d1]:null;
+ let g='';
+ [0,-10,-20,-30].forEach(v=>g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'var(--hair)':'currentColor'}"/><text x="${l-5}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="currentColor">${v}°</text><text x="${W-r+4}" y="${Y(v)+4}" font-size="11" fill="var(--mute)">${Math.round(v*1.25)}°C</text>`);
+ if(cur&&cur[1]>x0){const a=Math.max(cur[0],x0),z=Math.min(cur[1],x1);g+=`<rect x="${X(a)}" y="${t-6}" width="${Math.max(3,X(z)-X(a))}" height="${H-t-b+6}" fill="#ff1fa9" fill-opacity=".12" stroke="#ff1fa9" stroke-dasharray="3 3"/>`}
+ g+=`<polyline points="${TEMP.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#00c2ff" stroke-width="2.5"/>`;
+ TEMP.forEach(p=>{const on=cur&&p[0]>=cur[0]-1&&p[0]<=cur[1]+1;g+=`<rect x="${X(p[0])-(on?4:2.5)}" y="${Y(p[1])-(on?4:2.5)}" width="${on?8:5}" height="${on?8:5}" fill="${on?'#ff1fa9':'#00c2ff'}" stroke="currentColor"/>`;if(on)g+=`<text x="${X(p[0])}" y="${Y(p[1])-9}" font-size="11" text-anchor="middle" fill="currentColor">${p[2]?'rain':p[1]+'°R'}</text>`});
+ [[D(11,1),'Nov'],[D(12,1),'Dec']].forEach(([d,s])=>g+=`<text x="${X(d)}" y="${H-8}" font-size="11" text-anchor="middle" fill="currentColor">${s}</text>`);
+ g+=`<text x="${l}" y="${H-8}" font-size="11" fill="currentColor">19 Oct</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minard's temperatures for the retreat, in degrees Réaumur" style="color:var(--ink)">${g}</svg>`;
+}
+function ledgerHTML(i,ids){
+ const c=CH[i],q=s=>ids?`id="${s}"`:'';
+ const facts=c.f.map(([t,s])=>`<p class="fact">${t} <a href="${SRC[s][1]}">${SRC[s][0]}</a></p>`).join('');
+ return `<div class="blk"><div class="lab">${c.d}</div><h3>${c.k}</h3>
+  <div class="kv"><span>Men in Minard's band</span><span>${fmt(c.men)}</span><span>Lost this chapter</span><span>${fmt(c.lost)}</span><span>Lost so far</span><span>${fmt(c.cum)}</span>${c.km?`<span>Distance, straight-line</span><span>${fmt(c.km)} km</span>`:''}${c.days?`<span>Days</span><span>${c.days}</span>`:''}${c.join?`<span>Rejoined the column</span><span>+${fmt(c.join)}</span>`:''}</div></div>
+  <div class="blk"><div class="lab">Lost by cause</div><div class="px" ${q('pxC')}>${ids?'':causeBar(c,c.ph)}</div></div>
+  <div class="blk"><div class="lab">Terrain · ${TERCAP[c.ter]}</div><div class="px" ${q('pxT')}>${ids?'':tile(c.ter)}</div></div>
+  <div class="blk"><div class="lab">Weather</div><p class="wxt">${c.wx||'—'}</p><div class="px" ${q('pxW')}>${ids?'':weather(i)}</div></div>
+  <div class="blk"><div class="lab">On the record</div>${facts}</div>`;
+}
+
+/* ================= BUILD PAGE ================= */
+const keySVG=`<svg viewBox="0 0 230 110" width="230" height="110" role="img" aria-label="Block key: length is kilometres, width is days, height is men lost">
+<polygon points="40,66 130,90 172,72 82,48" fill="#e2c8ff" stroke="#0a0a0a"/><polygon points="40,66 130,90 130,52 40,28" fill="#8f00ff" stroke="#0a0a0a"/><polygon points="130,90 172,72 172,34 130,52" fill="#4b0090" stroke="#0a0a0a"/><polygon points="40,28 130,52 172,34 82,10" fill="#c07aff" stroke="#0a0a0a"/>
+<text x="80" y="104" font-size="12" text-anchor="middle">length = km</text><text x="180" y="86" font-size="12">width</text><text x="180" y="99" font-size="12">= days</text><text x="14" y="48" font-size="12" text-anchor="middle" transform="rotate(-90 14 48)">height = lost</text></svg>`;
+const keyHTML=`<b>Each leg of the road is a block</b>${keySVG}<div><span class="sw" style="background:#8f00ff"></span>To Moscow &nbsp; <span class="sw" style="background:#00c2ff"></span>Back to the Niemen</div><div style="margin-top:4px">Layers, bottom to top:<br>${CAUSE.map((c,k)=>`<span class="sw" style="background:${TONE.a[k]};border:1px solid #0a0a0a"></span>${c}`).join('<br>')}</div>`;
+$('key1').innerHTML=keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to turn the map.</div>';
+$('key2').innerHTML=keyHTML+'<div style="margin-top:6px;color:#6f6f6f">Drag to orbit, scroll to zoom, click a block to read its chapter.</div>';
+$('chap').innerHTML=CH.map((c,i)=>`<a href="#ch${i}" data-i="${i}" class="${c.ph}"><i></i>${c.k}</a>`).join('');
+$('story').innerHTML=CH.map((c,i)=>`<section class="step" id="ch${i}" data-i="${i}" aria-labelledby="h${i}">
+ <div class="eb"><i style="background:${c.ph==='a'?'var(--adv)':c.ph==='r'?'var(--ret)':'var(--ink)'}"></i>${c.d}</div>
+ <h2 id="h${i}">${c.t}</h2>
+ ${c.lost||i===11?`<div class="loss" style="color:${i===11?'var(--ink)':c.ph==='a'?'var(--adv)':'var(--ret)'}">${i===11?fmt(TOTAL):'−'+fmt(c.lost)}<small>${i===11?'men lost, one dot each in the left column':`men lost${c.km?` over ${fmt(c.km)} km and ${c.days} days`:''}`}</small></div>`:''}
+ <p>${c.p1}</p><p>${c.p2}</p>
+ ${i===11?'<div class="cta"><button data-go="3d">Explore the 3D map</button><button data-go="dead">See every man lost</button></div>':''}
+ <div class="mob">${ledgerHTML(i,false)}</div>
+</section>`).join('')+`<section class="src" id="sources"><h2>How this was made</h2>
+<p>The band, the route and the temperatures follow Minard's 1869 map. A block's length is the straight-line distance between the places Minard names, so the real road was longer. Its width is the days between approximate dates of arrival, and its height is the drop in Minard's band over that leg.</p>
+<p>Minard does not say why men left the band. The split by cause is a model, not a record. Battles are anchored on published casualty figures; the summer losses lean towards disease and desertion, as historians describe; and the winter losses lean towards cold, hunger and capture. "Lost" means lost to the column: killed, wounded, sick, captured, deserted or left behind. The 22,000 men who turned north at the start and the 28,000 who rejoined later are not counted as losses. Where Minard and historians disagree, as at Borodino and Krasnoi, the chapter says so.</p>
+<h2 style="font-size:24px;margin-top:22px">Sources</h2><ol>${Object.values(SRC).map(s=>`<li><a href="${s[1]}">${s[0]}</a></li>`).join('')}</ol></section>`;
+
+/* ================= DOT COLUMNS ================= */
+const PITCH=3,DOT=2;
+function paintDots(cv,scroller,count,o){
+ const r=Math.min(2,devicePixelRatio||1),W=scroller.clientWidth,H=scroller.clientHeight;if(!W||!H)return;
+ if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+ const ctx=cv.getContext('2d'),img=ctx.createImageData(cv.width,cv.height),u=new Uint32Array(img.data.buffer),CW=cv.width;
+ const cols=Math.max(1,Math.floor((W-o.x0-o.x1)/PITCH)),rows=Math.ceil(count/cols),st=scroller.scrollTop;
+ o.space.style.height=(o.top+rows*PITCH+80)+'px';
+ const r0=Math.max(0,Math.floor((st-o.top)/PITCH)),r1=Math.min(rows,Math.ceil((st+H-o.top)/PITCH)+1),ds=Math.max(1,Math.round(DOT*r));
+ const hl=o.hl;
+ for(let row=r0;row<r1;row++){const y=Math.round((o.top+row*PITCH-st)*r);if(y<0||y+ds>cv.height)continue;
+  for(let col=0;col<cols;col++){const k=row*cols+col;if(k>=count)break;const i=o.newest?count-1-k:k;let c=DCOL[i];if(hl!=null&&DCAU[i]!==hl)c=(c&0x00ffffff)|0x22000000;
+   const x=Math.round((o.x0+col*PITCH)*r);for(let dy=0;dy<ds;dy++){const b=(y+dy)*CW+x;for(let dx=0;dx<ds;dx++)u[b+dx]=c}}}
+ ctx.putImageData(img,0,0);
+ // chapter rules and labels
+ ctx.save();ctx.scale(r,r);ctx.font='500 11px "Public Sans",sans-serif';ctx.textBaseline='top';
+ CH.forEach(c=>{if(!c.lost||c.start>=count)return;const kTop=o.newest?count-Math.min(c.cum,count):c.start;const y=o.top+Math.floor(kTop/cols)*PITCH-st;if(y<-20||y>H)return;
+  const lbl=`${c.k} · ${fmt(Math.min(c.cum,count)-c.start)}`;ctx.fillStyle=o.ink;ctx.fillRect(o.x0,y-2,W-o.x0-o.x1,1);const tw=ctx.measureText(lbl).width+8;ctx.fillStyle=o.bg;ctx.fillRect(W-o.x1-tw,y-1,tw,15);ctx.fillStyle=o.ink;ctx.fillText(lbl,W-o.x1-tw+4,y+1)});
+ ctx.restore();
+ return {cols,st};
+}
+const L={shown:0,target:0};
+const mobile=()=>matchMedia('(max-width:900px)').matches;
+function leftOpts(){return mobile()?{x0:178,x1:8,top:76,newest:true,space:$('dspace'),ink:css('--ink'),bg:css('--panel')}:{x0:10,x1:10,top:282,newest:true,space:$('dspace'),ink:css('--ink'),bg:css('--panel')}}
+function drawLeft(){paintDots($('dcv'),$('dscroll'),L.shown,leftOpts());$('lost').textContent=fmt(L.shown)}
+$('dscroll').addEventListener('scroll',drawLeft,{passive:true});
+(function countLoop(){if(L.shown!==L.target){const d=L.target-L.shown,st=RM?Math.abs(d):Math.max(120,Math.abs(d)/55);L.shown+=Math.sign(d)*Math.min(Math.abs(d),Math.ceil(st));
+  if(L.target>L.shown||d>0)tick(.8);drawLeft()}requestAnimationFrame(countLoop)})();
+// full toll
+const T={hl:null};
+function tOpts(){return {x0:22,x1:mobile()?22:340,top:24,newest:false,space:$('tspace'),ink:'#0a0a0a',bg:'#fff',hl:T.hl}}
+function drawToll(){paintDots($('tcv'),$('tscroll'),TOTAL,tOpts())}
+$('tscroll').addEventListener('scroll',drawToll,{passive:true});
+$('ttot').textContent=fmt(TOTAL);
+$('tcauses').innerHTML=CAUSE.map((c,k)=>{const n=LEGS.reduce((s,l)=>s+l.c[k],0);return `<button data-c="${k}" aria-pressed="false"><span class="sw" style="background:linear-gradient(90deg,${TONE.a[k]} 50%,${TONE.r[k]} 50%);border:1px solid #0a0a0a"></span>${c} · ${fmt(n)}</button>`}).join('');
+$('tcauses').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;T.hl=T.hl===k?null:k;
+ document.querySelectorAll('#tcauses button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.c===T.hl)));drawToll()});
+$('tscroll').addEventListener('mousemove',e=>{const o=tOpts(),sc=$('tscroll'),rc=sc.getBoundingClientRect(),cols=Math.max(1,Math.floor((sc.clientWidth-o.x0-o.x1)/PITCH));
+ const x=e.clientX-rc.left-o.x0,y=e.clientY-rc.top+sc.scrollTop-o.top;const col=Math.floor(x/PITCH),row=Math.floor(y/PITCH),i=row*cols+col;
+ if(x<0||col>=cols||y<0||i>=TOTAL){hideTip();return}const l=LEGS[DLEG[i]];
+ showTip(e,`<b>Man ${fmt(i+1)} of ${fmt(TOTAL)}</b><br>${l.a} → ${l.b}, ${dstr(l.d0)}–${dstr(l.d1)}<br>${CAUSE[DCAU[i]]}`)});
+$('tscroll').addEventListener('mouseleave',hideTip);
+function showTip(e,h){const t=$('tip');t.innerHTML=h;t.style.display='block';t.style.left=Math.min(innerWidth-290,e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'}
+function hideTip(){$('tip').style.display='none'}
+
+/* ================= 3D ================= */
+const G={ok:typeof THREE!=='undefined'&&THREE.OrbitControls};
+const X3=lon=>(lon-30.7)*6.4,Z3=lat=>-(lat-55.1)*11.1,WD=.36,HS=.00028;
+function buildWorld(){
+ const root=new THREE.Group();
+ const edge=new THREE.LineBasicMaterial({color:0x0a0a0a});
+ const route=[];LEGS.forEach(l=>{if(l.ph!=='s'){const p=PT[l.a],q=PT[l.b];route.push(X3(p[0]),.02,Z3(p[1]),X3(q[0]),.02,Z3(q[1]))}});
+ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(route,3));root.add(new THREE.LineSegments(rg,edge));
+ const mats={};['a','r'].forEach(ph=>{mats[ph]=TONE[ph].map(c=>new THREE.MeshLambertMaterial({color:c}));mats[ph+'1']=new THREE.MeshLambertMaterial({color:ph==='a'?0x8f00ff:0x00c2ff})});
+ const plate=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.85});
+ const legs=LEGS.map(l=>{
+  const g=new THREE.Group();g.userData.leg=l.i;root.add(g);
+  let p=PT[l.a],q=PT[l.b],x1=X3(p[0]),z1=Z3(p[1]),x2=X3(q[0]),z2=Z3(q[1]);
+  let dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),w=Math.max(1,l.days)*WD;
+  let ux=dx/len,uz=dz/len,nx=uz,nz=-ux;
+  if(l.ph==='s'){len=1.4;ux=1;uz=0;nx=0;nz=-1;x1+=.6;x2=x1+len;z2=z1+w/2;z1=z2}
+  const cx=(x1+x2)/2+nx*w/2,cz=(z1+z2)/2+nz*w/2;
+  const sub=new THREE.Group();sub.position.set(cx,0,cz);sub.rotation.y=-Math.atan2(uz,ux);g.add(sub);
+  const add=(h,y,mat,k)=>{const geo=new THREE.BoxGeometry(len,h,w);const m=new THREE.Mesh(geo,mat);m.position.y=y+h/2;m.userData={leg:l.i,k,ph:l.ph};sub.add(m);
+   const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge);e.position.y=y+h/2;sub.add(e);return m};
+  if(!l.lost){const m=add(.25,0,plate,-1);m.userData.flat=1}
+  else{let y=0;l.c.forEach((v,k)=>{if(!v)return;const h=v*HS;const m=add(h,y,mats[l.ph][k],k);m.userData.single=mats[l.ph+'1'];m.userData.cause=mats[l.ph][k];y+=h})}
+  g.userData.top=new THREE.Vector3(cx,l.lost*HS,cz);
+  return g});
+ return {root,legs,mats};
+}
+const places=[...new Set(LEGS.flatMap(l=>[l.a,l.b]))];
+function lightUp(sc){sc.add(new THREE.AmbientLight(0xffffff,.72));const d=new THREE.DirectionalLight(0xffffff,.55);d.position.set(-30,60,40);sc.add(d)}
+let M=null,MINI=null;
+function initMain(){
+ if(!G.ok){$('stage').innerHTML='<p style="padding:40vh 20px 0;text-align:center">The 3D map needs WebGL and could not load here.</p>';return}
+ const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setClearColor(0xffffff,0);
+ const sc=new THREE.Scene();lightUp(sc);const w=buildWorld();sc.add(w.root);
+ const cam=new THREE.PerspectiveCamera(32,1,1,2000);cam.position.set(-14,92,140);
+ const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(2,10,-2);ctl.enableDamping=true;ctl.autoRotate=!RM;ctl.autoRotateSpeed=.35;ctl.maxPolarAngle=1.45;ctl.enableZoom=false;ctl.minDistance=30;ctl.maxDistance=300;
+ ctl.addEventListener('start',()=>{ctl.autoRotate=false});
+ const lab=document.createElement('div');lab.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
+ const pl=places.map(n=>{const e=document.createElement('div');e.className='l3';e.textContent=n;lab.appendChild(e);return {e,v:new THREE.Vector3(X3(PT[n][0]),0,Z3(PT[n][1]))}});
+ const jn=LEGS.filter(l=>l.join).map(l=>{const e=document.createElement('div');e.className='l3 j';e.textContent=`+${fmt(l.join)} rejoin`;lab.appendChild(e);return {e,v:new THREE.Vector3(X3(PT[l.b][0]),6,Z3(PT[l.b][1])+3)}});
+ const ms=document.createElement('div');ms.className='l3 j';ms.textContent='35 days in Moscow';lab.appendChild(ms);
+ const msv=new THREE.Vector3(X3(PT.Moscow[0])+2,1,Z3(PT.Moscow[1])+4);
+ M={R,sc,w,cam,ctl,lab,pl,jn,ms,msv,host:null,vis:false,labels:true};
+ mount($('stage'));
+ const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),gp=new THREE.Vector3();
+ const pick=e=>{const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+  const meshes=[];w.root.traverse(o=>{if(o.isMesh&&o.parent.parent.visible)meshes.push(o)});return ray.intersectObjects(meshes)[0]};
+ let down=null;
+ R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+ R.domElement.addEventListener('pointermove',e=>{const h=pick(e);if(h){const l=LEGS[h.object.userData.leg],k=h.object.userData.k;
+   showTip(e,l.ph==='s'?`<b>Moscow</b><br>${l.days} days, no distance<br>No losses in Minard's count`:`<b>${l.a} → ${l.b}</b><br>${dstr(l.d0)}–${dstr(l.d1)} · ${l.days} days · ${l.km} km<br>${fmt(l.lost)} lost${k>=0?`<br>this layer: ${CAUSE[k]}, ${fmt(l.c[k])}`:''}${l.join?`<br>+${fmt(l.join)} rejoined`:''}`);R.domElement.style.cursor='pointer'}
+  else{hideTip();R.domElement.style.cursor='grab'}
+  if(M.host===$('o3dStage')){ray.setFromCamera(mv,cam);if(ray.ray.intersectPlane(ground,gp)){const lon=gp.x/6.4+30.7,lat=-gp.z/11.1+55.1;const c=$('coord');c.textContent=`${lat.toFixed(2)}°N ${lon.toFixed(2)}°E`;c.style.left=(e.clientX+16)+'px';c.style.top=(e.clientY-$('top').offsetHeight-26)+'px'}}});
+ R.domElement.addEventListener('pointerleave',hideTip);
+ R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=pick(e);if(h){const ch=LEGS[h.object.userData.leg].ch;hideTip();view('story');goCh(ch)}});
+ new IntersectionObserver(es=>{M.heroVis=es[0].isIntersecting},{threshold:.01}).observe($('hero'));
+ (function loop(){requestAnimationFrame(loop);if(!(M.heroVis&&M.host===$('stage'))&&M.host!==$('o3dStage'))return;M.ctl.update();R.render(sc,cam);placeLabels()})();
+}
+function mount(host){M.host=host;host.appendChild(M.R.domElement);host.appendChild(M.lab);sizeMain()}
+function sizeMain(){if(!M)return;const h=M.host,W=h.clientWidth,H=h.clientHeight;if(!W||!H)return;M.R.setSize(W,H,false);M.cam.aspect=W/H;
+ if(h===$('stage')&&!mobile())M.cam.setViewOffset(W,H,-W*.04,-H*.2,W,H);else M.cam.clearViewOffset();M.cam.updateProjectionMatrix()}
+function placeLabels(){const W=M.host.clientWidth,H=M.host.clientHeight,v=new THREE.Vector3();
+ const put=(o,show)=>{if(!show){o.e.style.display='none';return}v.copy(o.v).project(M.cam);if(v.z>1){o.e.style.display='none';return}o.e.style.display='block';o.e.style.transform=`translate(${((v.x+1)/2*W+6).toFixed(0)}px,${((1-v.y)/2*H+4).toFixed(0)}px)`};
+ const vis=new Set();LEGS.forEach((l,i)=>{if(M.w.legs[i].visible){vis.add(l.a);vis.add(l.b)}});
+ M.pl.forEach((o,i)=>put(o,M.labels&&vis.has(places[i])));
+ LEGS.filter(l=>l.join).forEach((l,j)=>put(M.jn[j],M.labels&&M.w.legs[l.i].visible));
+ put({e:M.ms,v:M.msv},M.labels&&M.w.legs[9].visible);
+}
+function applyLegs(n){if(!M)return;const a=$('cAdv').checked,r=$('cRet').checked,split=$('cCause').checked;
+ M.w.legs.forEach((g,i)=>{const l=LEGS[i];g.visible=i<n&&(l.ph!=='a'||a)&&(l.ph!=='r'||r)&&(l.ph!=='s'||a)});
+ M.w.root.traverse(o=>{if(o.isMesh&&o.userData.single)o.material=split?o.userData.cause:o.userData.single});M.labels=$('cLab').checked;
+ $('tlab').textContent=n>=LEGS.length?'Whole campaign':(LEGS[n-1].ph==='s'?'In Moscow':`Up to ${LEGS[n-1].b}, ${dstr(LEGS[n-1].d1)}`)}
+['t3d','cAdv','cRet','cCause','cLab'].forEach(id=>$(id).addEventListener('input',()=>applyLegs(+$('t3d').value)));
+const camHome=()=>{M.cam.position.set(-16,96,150);M.ctl.target.set(0,12,-2)};$('reset').addEventListener('click',()=>{if(M)camHome()});
+// mini window
+function initMini(){
+ if(!G.ok)return;const cv=$('mini');const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setClearColor(0xffffff,0);R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+ const sc=new THREE.Scene();lightUp(sc);const w=buildWorld();sc.add(w.root);const cam=new THREE.PerspectiveCamera(30,1,1,1000);cam.position.set(0,120,150);cam.lookAt(0,8,-2);
+ MINI={R,sc,w,cam,t0:performance.now()};
+ const sz=()=>{const s=cv.clientWidth;if(s)R.setSize(s,s,false)};sz();new ResizeObserver(sz).observe(cv);
+ (function loop(t){requestAnimationFrame(loop);if(!MINI.vis&&MINI.drawn)return;MINI.drawn=1;
+  w.root.rotation.y=RM?0:Math.sin(t/5200)*.35;if(MINI.tx!=null){MINI.cx=(MINI.cx||0)+(MINI.tx-(MINI.cx||0))*.06;MINI.cz=(MINI.cz||0)+(MINI.tz-(MINI.cz||0))*.06;cam.position.set(MINI.cx,120,150+MINI.cz);cam.lookAt(MINI.cx,8,MINI.cz-2)}R.render(sc,cam)})(0);
+ new IntersectionObserver(es=>{MINI.vis=es[0].isIntersecting},{threshold:.01}).observe(cv);
+}
+function miniShow(ch){if(!MINI)return;let sx=0,sz=0,n=0;MINI.w.legs.forEach((g,i)=>{g.visible=ch===0||ch===11||LEGS[i].ch<=ch;if(g.visible&&(LEGS[i].ch===ch||ch===0||ch===11)){const p=PT[LEGS[i].a],q=PT[LEGS[i].b];sx+=X3(p[0])+X3(q[0]);sz+=Z3(p[1])+Z3(q[1]);n+=2}});
+ MINI.tx=n?sx/n*.6:0;MINI.tz=n?sz/n*.6:0;MINI.drawn=0;MINI.moving=40}
+
+/* ================= CHAPTERS & VIEWS ================= */
+let cur=-1;
+function setCh(i){if(i===cur)return;cur=i;
+ document.querySelectorAll('.chap a').forEach(a=>a.classList.toggle('on',+a.dataset.i===i));
+ const on=document.querySelector('.chap a.on');if(on){const n=$('chap');n.scrollTo({left:on.offsetLeft-n.clientWidth/2+on.clientWidth/2,behavior:RM?'auto':'smooth'})}
+ const cold=!!CH[i].cold;if(cold!==document.body.classList.contains('cold')){document.body.classList.toggle('cold',cold);soundCold(cold);['ledger'].forEach(id=>{const e=$(id);e.style.display='none';void e.offsetHeight;e.style.display=''})}
+ if(!mobile()){const lg=$('ledger');lg.innerHTML=ledgerHTML(i,true);lg.scrollTop=0;
+  setTimeout(()=>{pixelSVG($('pxC'),causeBar(CH[i],CH[i].ph),1);pixelSVG($('pxT'),tile(CH[i].ter),1);pixelSVG($('pxW'),weather(i),1)},40)}
+ L.target=i===0?0:CH[i].cum;if(i>0&&CH[i].lost)$('dscroll').scrollTop=0;
+ miniShow(i);if(S.on&&CH[i].lost)twinkle(.05);
+}
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);if(el.tagName==='H2')pixelTitle(el);else dissolve(el,el.classList.contains('loss')?500:800)})},{rootMargin:'0px 0px -38% 0px',threshold:0});
+document.querySelectorAll('.step h2').forEach(h=>{if(!RM)h.classList.add('pxw');io.observe(h)});
+document.querySelectorAll('.step p,.step .loss').forEach(p=>{if(!RM&&p.closest('.mob')===null)p.classList.add('pxp');io.observe(p)});
+// the active chapter comes from the scroll position itself, so fast scrolls and the sources section never leave a stale state
+const steps=[...document.querySelectorAll('.step')];let scq=false;
+function syncCh(){scq=false;const mid=innerHeight*.45;let a=-1;for(const s of steps){if(s.getBoundingClientRect().top<=mid)a=+s.dataset.i;else break}
+ if(a<0){if(document.body.classList.contains('cold')){document.body.classList.remove('cold');soundCold(false)}return}setCh(a)}
+addEventListener('scroll',()=>{if(!scq){scq=true;requestAnimationFrame(syncCh)}},{passive:true});
+function goCh(i){const s=$('ch'+i);if(s)s.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function view(v){
+ ['vStory','v3d','vDead'].forEach(id=>$(id).setAttribute('aria-pressed',String(({vStory:'story',v3d:'3d',vDead:'dead'})[id]===v)));
+ $('o3d').classList.toggle('on',v==='3d');$('odead').classList.toggle('on',v==='dead');hideTip();
+ if(M){if(v==='3d'){mount($('o3dStage'));camHome();M.ctl.enableZoom=true;M.ctl.autoRotate=false;const n=cur>0&&cur<11?LEGS.filter(l=>l.ch<=cur).length:LEGS.length;$('t3d').value=n;applyLegs(n)}
+  else if(M.host!==$('stage')){mount($('stage'));M.ctl.enableZoom=false;$('t3d').value=LEGS.length;applyLegs(LEGS.length)}}
+ if(v==='dead')requestAnimationFrame(drawToll);
+ if(S.on)tick(.6);
+}
+$('vStory').onclick=()=>view('story');$('v3d').onclick=()=>view('3d');$('vDead').onclick=()=>view('dead');
+document.querySelectorAll('.back').forEach(b=>b.addEventListener('click',()=>view('story')));
+$('begin').onclick=()=>goCh(0);
+$('win').addEventListener('click',()=>view('3d'));$('win').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();view('3d')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)view(b.dataset.go);const a=e.target.closest('.chap a');if(a){e.preventDefault();view('story');goCh(+a.dataset.i)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')view('story')});
+
+/* ================= LAYOUT ================= */
+function setTh(){document.documentElement.style.setProperty('--th',$('top').offsetHeight+'px')}
+const roMain=new ResizeObserver(()=>{setTh();drawLeft();sizeMain();if($('odead').classList.contains('on'))drawToll()});
+roMain.observe(document.body);
+setTh();
+try{initMain()}catch(err){console.error(err);G.ok=false}
+try{initMini()}catch(err){console.error(err)}
+drawLeft();
+document.fonts.ready.then(()=>{pixelTitle($('htitle'));drawLeft()});
+}
+</script>
+</body>
+</html>
