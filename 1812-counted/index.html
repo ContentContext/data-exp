@@ -920,7 +920,7 @@ function initMain(){
  R.domElement.setAttribute('role','img');R.domElement.setAttribute('aria-label','3D block map of the campaign: each leg of the march is a block, length is distance, width is days, height is men lost, stacked by cause. The same figures are in the table at the end of the story.');
  const sc=new THREE.Scene();lightUp(sc);const w=buildWorld(true);sc.add(w.root);
  const cam=new THREE.PerspectiveCamera(32,1,1,2000);cam.position.set(-14,92,140);
- const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(2,10,-2);ctl.enableDamping=true;ctl.autoRotate=!RM;ctl.autoRotateSpeed=.35;ctl.maxPolarAngle=1.45;ctl.enableZoom=false;ctl.enablePan=true;ctl.screenSpacePanning=true;ctl.minDistance=30;ctl.maxDistance=300;
+ const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(2,10,-2);ctl.enableDamping=true;ctl.autoRotate=!RM;ctl.autoRotateSpeed=.35;ctl.maxPolarAngle=Math.PI-.02;ctl.enableZoom=false;ctl.enablePan=true;ctl.screenSpacePanning=true;ctl.minDistance=30;ctl.maxDistance=300;
  ctl.addEventListener('start',()=>{ctl.autoRotate=false});
  const lab=document.createElement('div');lab.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
  const pl=places.map(n=>{const e=document.createElement('div');e.className='l3';e.textContent=n;lab.appendChild(e);return {e,v:new THREE.Vector3(X3(PT[n][0]),0,Z3(PT[n][1]))}});
