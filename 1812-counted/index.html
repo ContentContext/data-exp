@@ -74,14 +74,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 /* desktop: copy stacked on the left, view buttons top right, the map gets the middle */
 @media(min-width:901px){
  .hero{display:grid;grid-template-columns:minmax(300px,clamp(300px,27vw,460px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
- .hcopy .hl{white-space:nowrap;position:relative;z-index:3}
- .hcopy{grid-column:1;grid-row:1;position:static;align-self:start;margin:max(4vh,24px) 0 0 max(3vw,24px);display:block}
+ .hcopy .hl{white-space:nowrap}
+ .hcopy{grid-column:1;grid-row:1;position:relative;z-index:2;align-self:start;margin:max(4vh,24px) 0 0 max(3vw,24px);display:block;pointer-events:none}
  .hcopy h1{white-space:normal;text-wrap:balance;font-size:clamp(44px,3.8vw,70px);line-height:1.04;margin:6px 0 18px}
- .hcopy p{width:auto;min-width:0;max-width:34ch;font-size:clamp(16px,1.15vw,19px);margin:0 0 20px}
- .hcopy .row{position:absolute;top:max(3vh,18px);right:max(3vw,24px);z-index:3;flex-wrap:nowrap}
- .hcopy .row button{background:rgba(255,255,255,.92)}
- #stage{grid-column:2;grid-row:1;min-height:0;background:none}
+ .hcopy p{width:auto;min-width:0;max-width:34ch;font-size:clamp(16px,1.15vw,19px);margin:0 0 22px}
+ .hcopy .row{flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:min(100%,280px)}
+ .hcopy .row button{background:rgba(255,255,255,.9);text-align:left}
+ #stage{grid-column:1/-1;grid-row:1;min-height:0;background:none}
  .hero>.keybar{grid-column:1/-1;grid-row:2;background:#fff}
+}
 }
 .key{position:absolute;left:max(2vw,12px);bottom:16px;background:rgba(255,255,255,.92);border:1.5px solid #0a0a0a;padding:10px 12px;font-size:13px;color:#0a0a0a;max-width:270px}
 .key svg{display:block;margin:4px 0 6px}
@@ -94,7 +95,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .zm{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;flex-direction:column}
 .zm button{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;background:#fff;color:#0a0a0a;border:1.5px solid #0a0a0a}
 .zm button+button{border-top:0}
-.zm button:hover{background:#0a0a0a;color:#fff}
+.zm button:hover,.zm button[aria-pressed=true]{background:#0a0a0a;color:#fff}
+.zm button svg{display:block;margin:auto}
+.panning canvas{cursor:move}
 .keybar .khint{margin-left:auto;color:#6f6f6f}
 .sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
 .coord{position:absolute;font-size:12px;color:#6f6f6f;pointer-events:none;background:rgba(255,255,255,.8);padding:1px 4px}
@@ -308,7 +311,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <p>In June 1812 a column of 422,000 men crossed the Niemen. Six months later about 4,000 crossed back. Every block here is a stretch of road; every dot in the count of the lost is one man who did not return.</p>
     <div class="row"><button id="begin">Begin the story</button><button data-go="2d">Minard's map, redrawn</button><button data-go="3d">Explore the map</button><button data-go="dead">See every man lost</button></div>
   </div>
-  <div id="stage"><div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
+  <div id="stage"><div class="zm"><button data-pan aria-pressed="false" aria-label="Move the map: drag to reposition it, or use the arrow keys" title="Move the map"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
   <div class="keybar" id="key1"></div>
 </section>
 
@@ -335,7 +338,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   </div>
 </section>
 <section class="ov" id="o3d" role="dialog" aria-modal="true" aria-label="Explore the 3D map" tabindex="-1">
-  <div id="o3dStage"><div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
+  <div id="o3dStage"><div class="zm"><button data-pan aria-pressed="false" aria-label="Move the map: drag to reposition it, or use the arrow keys" title="Move the map"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
   <div class="keybar" id="key2"></div>
   <div class="coord" id="coord"></div>
   <div class="ctl">
@@ -917,7 +920,7 @@ function initMain(){
  R.domElement.setAttribute('role','img');R.domElement.setAttribute('aria-label','3D block map of the campaign: each leg of the march is a block, length is distance, width is days, height is men lost, stacked by cause. The same figures are in the table at the end of the story.');
  const sc=new THREE.Scene();lightUp(sc);const w=buildWorld(true);sc.add(w.root);
  const cam=new THREE.PerspectiveCamera(32,1,1,2000);cam.position.set(-14,92,140);
- const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(2,10,-2);ctl.enableDamping=true;ctl.autoRotate=!RM;ctl.autoRotateSpeed=.35;ctl.maxPolarAngle=1.45;ctl.enableZoom=false;ctl.minDistance=30;ctl.maxDistance=300;
+ const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(2,10,-2);ctl.enableDamping=true;ctl.autoRotate=!RM;ctl.autoRotateSpeed=.35;ctl.maxPolarAngle=1.45;ctl.enableZoom=false;ctl.enablePan=true;ctl.screenSpacePanning=true;ctl.minDistance=30;ctl.maxDistance=300;
  ctl.addEventListener('start',()=>{ctl.autoRotate=false});
  const lab=document.createElement('div');lab.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
  const pl=places.map(n=>{const e=document.createElement('div');e.className='l3';e.textContent=n;lab.appendChild(e);return {e,v:new THREE.Vector3(X3(PT[n][0]),0,Z3(PT[n][1]))}});
@@ -950,7 +953,7 @@ function mount(host){M.host=host;host.appendChild(M.R.domElement);host.appendChi
 function touchMode(){if(!M)return;const still=M.host===$('stage')&&mobile();M.ctl.enabled=!still;M.R.domElement.style.touchAction=still?'pan-y':'none';
  let t=$('stage').querySelector('.tap');if(still&&!t){t=document.createElement('div');t.className='tap';t.textContent='Tap to explore the map';$('stage').appendChild(t)}if(t)t.hidden=!still}
 function sizeMain(){if(!M)return;const h=M.host,W=h.clientWidth,H=h.clientHeight;if(!W||!H)return;M.R.setSize(W,H,false);M.cam.aspect=W/H;
- M.cam.clearViewOffset();M.cam.updateProjectionMatrix();fitCam()}
+ M.cam.clearViewOffset();if(h===$('stage')&&!mobile()){const c=document.querySelector('.hcopy'),sh=Math.min(W*.3,(c.offsetLeft+c.offsetWidth)/2);M.cam.setViewOffset(W,H,-sh,0,W,H)}M.cam.updateProjectionMatrix();fitCam()}
 // keep the whole route in view: pull the camera back until the scene's width and height both fit
 function fitCam(){if(!M)return;const a=M.cam.aspect,t=Math.tan(M.cam.fov*Math.PI/360),d=Math.max(62/(t*a),44/t);const dir=M.cam.position.clone().sub(M.ctl.target).normalize();M.cam.position.copy(M.ctl.target).addScaledVector(dir,d)}
 function placeLabels(){const W=M.host.clientWidth,H=M.host.clientHeight,v=new THREE.Vector3();
@@ -971,6 +974,11 @@ function applyLegs(n){if(!M)return;const a=$('cAdv').checked,r=$('cRet').checked
 function setMode(m){if(!M)return;M.mode=m;$('mLost').checked=m==='lost';$('mKeep').checked=m==='keep';
  $('key2').innerHTML=m==='keep'?keepKey:keyStrip('Drag to orbit, scroll to zoom, click a block to read its chapter.');sizeMain();applyLegs(+$('t3d').value);if(S.on)tick(.6)}
 $('mLost').addEventListener('change',()=>setMode('lost'));$('mKeep').addEventListener('change',()=>setMode('keep'));
+function setPan(on){if(!M)return;M.pan=on;M.ctl.mouseButtons.LEFT=on?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;M.ctl.touches.ONE=on?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;if(on)M.ctl.autoRotate=false;
+ document.querySelectorAll('[data-pan]').forEach(b=>b.setAttribute('aria-pressed',String(on)));$('stage').classList.toggle('panning',on);$('o3dStage').classList.toggle('panning',on)}
+function panBy(dx,dy){if(!M)return;const c=M.cam,d=c.position.distanceTo(M.ctl.target)*.08,r=new THREE.Vector3().setFromMatrixColumn(c.matrix,0),u=new THREE.Vector3().setFromMatrixColumn(c.matrix,1),v=r.multiplyScalar(-dx*d).add(u.multiplyScalar(-dy*d));c.position.add(v);M.ctl.target.add(v);M.ctl.autoRotate=false}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pan]'))setPan(!(M&&M.pan))});
+document.addEventListener('keydown',e=>{if(!e.target.closest||!e.target.closest('[data-pan]'))return;const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k){e.preventDefault();panBy(k[0],k[1])}});
 function zoom(f){if(!M)return;const off=M.cam.position.clone().sub(M.ctl.target),d=Math.min(M.ctl.maxDistance,Math.max(M.ctl.minDistance,off.length()*f));M.cam.position.copy(M.ctl.target).addScaledVector(off.normalize(),d);M.ctl.autoRotate=false;if(S.on)tick(.5)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)zoom(b.dataset.z==='in'?.8:1.25)});
 const camHome=()=>{M.cam.position.set(-16,96,150);M.ctl.target.set(0,12,-2);fitCam()};$('reset').addEventListener('click',()=>{if(M)camHome()});
