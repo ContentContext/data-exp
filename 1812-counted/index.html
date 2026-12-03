@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1812, counted</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,10 +12,13 @@
    PICTURE: a block landscape (length = km, width = days, height = men lost) and a column of one dot per man
    COLOUR and TYPE: white ground, black rules, electric purple advance, neon blue retreat, neon pink callouts; Libre Caslon italic + Public Sans
    LAYOUT: sticky bar (views, chapters, sound); hero map; three columns: the lost | the story | the ledger */
-:root{color-scheme:light;--bg:#fff;--panel:#fff;--paper:#fff;--ink:#0a0a0a;--mute:#6f6f6f;--hair:#e3e3e3;--adv:#8f00ff;--ret:#00c2ff;--note:#ff1fa9;--grid:%23cfcfcf}
-body.cold{--bg:#060608;--panel:#060608;--paper:#101016;--ink:#f3f3f3;--mute:#9b9bab;--hair:#26262e;--grid:%23303040}
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--paper:#fff;--ink:#0a0a0a;--mute:#6f6f6f;--hair:#e3e3e3;--adv:#8f00ff;--ret:#00c2ff;--note:#ff1fa9;--retT:#00759c;--advT:#8f00ff;--noteT:#c4007f;--grid:%23cfcfcf}
+body.cold{--retT:#00c2ff;--advT:#c07aff;--bg:#060608;--panel:#060608;--paper:#101016;--ink:#f3f3f3;--mute:#9b9bab;--hair:#26262e;--grid:%23303040}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:calc(var(--th,104px) + var(--band,0px) + 16px)}
+html.ovl{overflow:hidden}
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:#0a0a0a;color:#fff;padding:10px 14px}.skip:focus{top:8px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip;transition:background-color 1.2s,color 1.2s;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 29v6M29 32h6' stroke='%23d2d2d2'/%3E%3C/svg%3E")}
 body.cold{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 29v6M29 32h6' stroke='%232c2c38'/%3E%3C/svg%3E")}
@@ -57,8 +60,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .hero{position:relative;height:calc(100vh - var(--th,104px));min-height:660px;border-bottom:1.5px solid var(--ink);overflow:hidden;display:flex;flex-direction:column}
 #stage{position:relative;flex:1;min-height:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23c9c9c9'/%3E%3C/svg%3E")}
 #stage canvas,#o3dStage canvas{display:block;width:100%;height:100%}
+.m2sw,#optT{display:none}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:8px 0 18px}.tbl th,.tbl td{padding:5px 6px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal}.tbl thead th{border-bottom:1.5px solid var(--ink);font-weight:500}.tblw{overflow-x:auto}
 .l3{position:absolute;left:0;top:0;font:italic 13px/1 "Libre Caslon Text",Georgia,serif;white-space:nowrap;pointer-events:none;padding:2px 4px;background:rgba(255,255,255,.82);will-change:transform}
-.l3.j{font:700 12px/1 "Public Sans",sans-serif;font-style:normal;color:var(--note);background:#fff;border:1px solid var(--note)}
+.l3.j{font:700 12px/1 "Public Sans",sans-serif;font-style:normal;color:#c4007f;background:#fff;border:1px solid var(--note)}
 .hcopy{position:relative;align-self:flex-start;margin:max(3vh,18px) max(3vw,16px) 0;display:inline-block;color:#0a0a0a;z-index:2}
 .hcopy>*{pointer-events:auto}
 .hcopy .hl{display:inline-block;background:#8f00ff;color:#fff;padding:7px 14px;margin:0 0 10px;font-size:14px;letter-spacing:.02em}
@@ -88,6 +93,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .right{border-left:1.5px solid var(--ink);overflow:auto;padding:18px 18px 40px}
 #dscroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:thin}
 #dcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win:focus-visible{outline:3px solid var(--note);outline-offset:4px}
 .win{position:absolute;top:14px;left:14px;width:190px;height:190px;border-radius:50%;border:1.5px solid var(--ink);background:var(--panel);overflow:hidden;box-shadow:0 0 0 6px var(--panel);cursor:pointer;z-index:3;transition:background-color 1.2s}
 .win canvas{display:block;width:100%;height:100%;position:relative}
 .win::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 6.5v3M6.5 8h3' stroke='%23b0b0b0'/%3E%3C/svg%3E");opacity:.8}
@@ -121,6 +127,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .ta-drift{animation:taDrift 6s linear infinite}@keyframes taDrift{0%{transform:translate(-10px,-5px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translate(12px,6px);opacity:0}}
 .ta-tw{animation:taTw 2.6s ease-in-out infinite alternate}@keyframes taTw{from{opacity:1}to{opacity:.15}}
 .ta-trace{stroke-dasharray:240;animation:taTrace 4s ease-in-out infinite}@keyframes taTrace{0%{stroke-dashoffset:240}60%,100%{stroke-dashoffset:0}}
+.taoff [class*="ta-"]{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){[class*="ta-"]{animation:none!important}}.pxp{opacity:0}
 .src{max-width:640px;margin:0 auto;padding:8vh 0 14vh;font-size:15px}
 .src h2{font-size:32px;margin-bottom:12px}
@@ -135,7 +142,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .fact{font-size:15px;margin:0 0 10px}.fact a{font-size:13px;color:var(--mute)}
 .wxt{font-size:14px;margin:0 0 6px}
 /* overlays */
-.ov{position:fixed;inset:var(--th,104px) 0 0 0;z-index:30;background:#fff;color:#0a0a0a;display:none}
+.ov{position:fixed;inset:var(--th,104px) 0 var(--dock,0px) 0;overscroll-behavior:contain;z-index:30;background:#fff;color:#0a0a0a;display:none}
 .ov.on{display:block}
 #o2d{overflow:auto;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13v6M13 16h6' stroke='%23d6d6d6'/%3E%3C/svg%3E")}
 .m2wrap{max-width:1520px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 48px}
@@ -155,8 +162,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #o3d.on{display:flex;flex-direction:column}#o3d .keybar{border-bottom:0}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#0a0a0a;color:#fff;font-size:13px;padding:7px 9px;max-width:280px;display:none;line-height:1.4}
 #odead{overflow:hidden}
-#tscroll{position:absolute;inset:0;overflow-y:auto}
-#tcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tscroll{position:absolute;inset:var(--tlh,0px) 0 0 0;overflow-y:auto;overscroll-behavior:contain}
+#tcv{position:absolute;inset:var(--tlh,0px) 0 0 0;width:100%;height:100%;pointer-events:none}
 .tleg{position:absolute;top:14px;right:22px;z-index:2;background:#fff;border:1.5px solid #0a0a0a;padding:10px 12px;font-size:14px;width:300px}
 #tsub{min-height:3em;line-height:1.5}
 .tleg .n{font-family:"Libre Caslon Text",Georgia,serif;font-size:30px;line-height:1}
@@ -176,25 +183,98 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .tleg .bk{margin-top:8px;justify-content:center}
 .tleg button:disabled{color:#b5b5b5;border-color:#d6d6d6;cursor:default}.tleg button:disabled:hover{background:#fff;color:#b5b5b5}
 @media(max-width:900px){
- .bar{gap:6px}.views button{min-height:40px;padding:0 10px;font-size:14px}.hint{display:none}
+ :root{--dockH:56px}
+ body{padding-bottom:calc(var(--dockH) + env(safe-area-inset-bottom))}
+ /* one-row top bar: title + chapter strip */
+ .top{display:flex;align-items:stretch}
+ .bar{flex:none;padding:0 10px 0 max(12px,env(safe-area-inset-left));gap:0;border-right:1.5px solid var(--ink)}
+ .brand{font-size:17px;margin:0}
+ .chap{flex:1;border-top:0;scrollbar-width:none}.chap::-webkit-scrollbar{display:none}
+ .chap a{display:flex;align-items:center;min-height:44px;padding:0 13px;font-size:14px}
+ .hint{display:none}
+ /* views + sound move to a dock at the bottom, in thumb reach */
+ .views{position:fixed;left:0;right:0;bottom:0;z-index:45;gap:0;flex-wrap:nowrap;background:var(--panel);border-top:1.5px solid var(--ink);height:calc(var(--dockH) + env(safe-area-inset-bottom));padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:background-color 1.2s}
+ .views .pxb{flex:1 1 0;min-height:var(--dockH);height:var(--dockH);padding:0 4px;font-size:14px;border-right:1px solid var(--hair)}
+ #snd{flex:none;width:56px;height:var(--dockH);justify-content:center;padding:0}
+ /* the lost: a slim strip under the top bar */
  .grid{grid-template-columns:minmax(0,1fr)}
- .left{height:190px;z-index:5;border-right:0;border-bottom:1.5px solid var(--ink)}
- .win{width:150px;height:150px;top:20px}.win span{display:none}
- .count{left:178px;top:10px;right:10px;border-bottom:0}
- .count .n{font-size:26px}
+ .left{height:96px;z-index:5;border-right:0;border-bottom:1.5px solid var(--ink)}
+ .win{width:80px;height:80px;top:8px;left:10px;box-shadow:0 0 0 4px var(--panel)}.win span{display:none}
+ .count{left:104px;top:8px;right:10px;border-bottom:0;padding:0;background:transparent;display:flex;align-items:baseline;gap:8px;pointer-events:none}
+ .count .n{flex:none;font-size:24px;background:var(--panel);padding-right:4px}
+ .count .lab{font-size:12px;background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .count .dk{display:none}
+ .mob .px{max-width:440px}
  .right{display:none}.mob{display:block;margin-top:24px;border-top:1.5px solid var(--ink);padding-top:14px}
- .step{min-height:auto;padding:9vh 0}
+ .story{padding:0 18px}
+ .step{min-height:auto;padding:7vh 0 9vh}
+ .step h2{font-size:clamp(30px,8.5vw,38px)}
+ .step p{font-size:17px}
+ .loss{font-size:clamp(30px,9vw,40px)}
+ .src{padding:6vh 0 10vh}
+ /* hero: copy first, map as a picture to tap, not a scroll trap */
  .hero{height:auto;min-height:0}
- .hcopy{margin:14px;display:block}.hcopy h1{white-space:normal;text-wrap:balance}.hcopy p{width:auto}
- #stage{flex:none;height:56vh;min-height:0}
+ .hcopy{margin:16px 18px 6px;display:block}.hcopy .hl{font-size:13px;padding:6px 10px}
+ .hcopy h1{white-space:normal;text-wrap:balance;font-size:clamp(34px,10.5vw,46px);margin:2px 0 10px}
+ .hcopy p{width:auto;font-size:16px}
+ .hcopy .row button[data-go]{display:none}
+ .hcopy .row button{flex:1}
+ #stage{flex:none;height:min(52vh,440px);min-height:260px}
+ #stage .zm{display:none}
+ #stage .tap{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;background:#0a0a0a;color:#fff;font-size:13px;padding:6px 10px;pointer-events:none;white-space:nowrap}
+ .keybar{gap:10px 16px;padding:10px 18px}
  .keybar .vr,.keybar .khint{display:none}
- .tleg{left:10px;right:10px;max-width:none}
- .brand{font-size:18px}
+ .keybar .kb svg{width:110px;height:53px}
+ /* 3D: map first, options in a fold-out */
+ #o3dStage{min-height:52%}
+ #optT{display:inline-flex;align-items:center;gap:6px}
+ #optT::after{content:'';width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+ #o3d.opts #optT::after{transform:rotate(-135deg) translate(-2px,-2px)}
+ #o3d:not(.opts) #key2,#o3d:not(.opts) .ctl .brk,#o3d:not(.opts) .ctl .sep,#o3d:not(.opts) .ctl label:not(.tlw){display:none}
+ #o3d .ctl .back,#o3d .ctl .sep{display:none}
+ #o3d .ctl{padding:4px 14px calc(4px) 14px}
+ #o3d .ctl .tlw input{width:min(200px,52vw)}
+ #o3d #key2{flex:none}#o3d.opts #key2{max-height:22vh;overflow:auto}
+ #o3d.opts #o3dStage{min-height:34%}
+ #o3d .ctl{flex:none}#o3d.opts .ctl{max-height:36vh;overflow:auto}
+ #o3d .ctl label{min-height:38px}
+ #tlab{min-width:0!important;flex:1;font-size:13px!important}
+ .coord{display:none}
+ /* death toll: compact header with chip filters */
+ .tleg{position:relative;top:0;left:0;right:0;width:auto;border:0;border-bottom:1.5px solid #0a0a0a;padding:10px 14px 8px;font-size:13px}
+ .tleg .n{font-size:26px;display:inline}
+ #tsub{display:inline;min-height:0;margin-left:6px}
+ .tleg .lab[style]{display:none}
+ #tcauses{display:flex;gap:6px;overflow-x:auto;margin:8px -14px 0!important;padding:0 14px 2px;scrollbar-width:none}
+ #tcauses::-webkit-scrollbar{display:none}
+ .tleg button{width:auto;flex:none;margin:0;white-space:nowrap;min-height:40px}
+ #tall{margin-top:6px;min-height:36px;width:auto;border:0;padding:0 2px;text-decoration:underline;text-underline-offset:4px}
+ #tall:disabled{display:none}
+ .tleg .bk{display:none}
+ /* 2D: map leads, a hint to swipe */
+ .m2wrap{display:flex;flex-direction:column;padding:16px 14px 32px}
+ .m2l{align-self:flex-start;font-size:13px}
+ .m2h{font-size:22px;order:2;margin-top:6px}
+ .m2scroll{order:1;margin:0 -14px;padding:0 14px}
+ .m2sw{display:block;order:1;font-size:13px;color:#6f6f6f;margin:0 0 10px}
+ .m2wrap>.m2p{order:3}.m2wrap>div:last-child{order:4}
+ #m2 svg{min-width:900px}
+ #tip{max-width:min(280px,calc(100vw - 24px))}
+}
+/* short landscape phones: the strip stops sticking so the story has room */
+@media(max-width:900px) and (max-height:500px){
+ :root{--dockH:46px}
+ .left{position:relative;top:auto}
+ .top{position:sticky}
+ #stage{height:70vh}
+ #o3dStage{min-height:45%}
+ .step{padding:5vh 0 7vh}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#story">Skip to the story</a>
 <header class="top" id="top">
   <div class="bar">
     <div class="brand">1812, counted</div>
@@ -209,46 +289,47 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <nav class="chap" id="chap" aria-label="Chapters"></nav>
 </header>
 
-<section class="hero" id="hero" aria-label="The campaign as a 3D block map">
+<section class="hero" id="hero" aria-labelledby="htitle">
   <div class="hcopy">
     <div class="lab hl">Charles Joseph Minard, Paris, 1869 Reimagined</div>
     <h1 id="htitle">The march to Moscow, counted</h1>
-    <p>In June 1812 a column of 422,000 men crossed the Niemen. Six months later about 4,000 crossed back. Every block here is a stretch of road; every dot further down is one man who did not return to it.</p>
+    <p>In June 1812 a column of 422,000 men crossed the Niemen. Six months later about 4,000 crossed back. Every block here is a stretch of road; every dot in the count of the lost is one man who did not return.</p>
     <div class="row"><button id="begin">Begin the story</button><button data-go="2d">Minard's map, redrawn</button><button data-go="3d">Explore the map</button><button data-go="dead">See every man lost</button></div>
   </div>
-  <div id="stage" role="img" aria-label="Each leg of the march is a block: length is distance, width is days, height is men lost, stacked by cause"><div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
+  <div id="stage"><div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
   <div class="keybar" id="key1"></div>
 </section>
 
 <div class="grid">
-  <aside class="left" aria-label="Men lost so far, one dot per man, newest at the top">
+  <aside class="left" aria-label="Men lost so far: a counter and one dot per man, newest at the top">
     <div id="dscroll"><div id="dspace"></div></div>
-    <canvas id="dcv"></canvas>
+    <canvas id="dcv" aria-hidden="true"></canvas>
     <div class="win" id="win" title="Open the 3D map" role="button" tabindex="0" aria-label="Open the 3D map"><canvas id="mini"></canvas><span>3D map, so far</span></div>
-    <div class="count" aria-live="polite"><div class="n" id="lost">0</div><div class="lab" id="lostl">men lost · one dot each, newest on top</div></div>
+    <div class="count"><div class="n" id="lost">0</div><div class="lab" id="lostl">men lost<span class="dk"> · one dot each, newest on top</span></div></div>
   </aside>
   <main class="story" id="story"></main>
   <aside class="right" id="ledger" aria-label="Facts and data for this chapter"></aside>
 </div>
 
-<section class="ov" id="o2d" aria-label="Minard's map, redrawn in two dimensions">
+<section class="ov" id="o2d" role="dialog" aria-modal="true" aria-label="Minard's map, redrawn in two dimensions" tabindex="-1">
   <div class="m2wrap">
     <div class="lab m2l">Charles Joseph Minard, Paris, 1869 · Redrawn</div>
     <h2 class="m2h">Figurative map of the successive losses in men of the French army in the Russian campaign, 1812–1813</h2>
     <p class="m2p">The thickness of the band is the number of men still in the main column. <span class="sw" style="background:#8f00ff"></span>Purple marks the march to Moscow, <span class="sw" style="background:#00c2ff"></span>blue the retreat, and the paler bands the northern corps that left at the start and rejoined at Bobr. Below, Minard's thermometer readings for the retreat, tied to where they were taken.</p>
-    <div class="m2scroll"><div id="m2" class="px"></div></div>
-    <p class="m2p" style="color:#6f6f6f;font-size:14px">Redrawn from Minard's 1869 figures. Positions are the modern locations of the places he names; dates and distances are approximate. Hover the band or the thermometer for numbers.</p>
+    <p class="m2sw">Swipe sideways to follow the route →</p>
+    <div class="m2scroll" tabindex="0" role="region" aria-label="Redrawn map, scrolls sideways"><div id="m2" class="px"></div></div>
+    <p class="m2p" style="color:#6f6f6f;font-size:14px">Redrawn from Minard's 1869 figures. Positions are the modern locations of the places he names; dates and distances are approximate. Hover or tap the band or the thermometer for numbers.</p>
     <div style="display:flex;gap:18px;flex-wrap:wrap"><button class="tl2" data-go="3d">See it in 3D</button><button class="tl2 back">Back to story</button></div>
   </div>
 </section>
-<section class="ov" id="o3d" aria-label="Explore the 3D map">
+<section class="ov" id="o3d" role="dialog" aria-modal="true" aria-label="Explore the 3D map" tabindex="-1">
   <div id="o3dStage"><div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
   <div class="keybar" id="key2"></div>
   <div class="coord" id="coord"></div>
   <div class="ctl">
-    <label>Timeline <input type="range" id="t3d" min="1" max="23" value="23" aria-label="Timeline, leg by leg"></label>
+    <label class="tlw">Timeline <input type="range" id="t3d" min="1" max="23" value="23" aria-label="Timeline, leg by leg"></label>
     <span id="tlab" style="min-width:8.5em;font-size:14px"></span>
-    <button id="reset" class="tl" style="margin-left:auto">Reset view</button>
+    <button id="optT" class="tl" aria-expanded="false" aria-controls="key2">Options</button><button id="reset" class="tl" style="margin-left:auto">Reset view</button>
     <button class="back tl">Back to story</button>
     <span class="brk"></span><label><input type="radio" name="hmode" id="mLost" checked> Men lost</label><label><input type="radio" name="hmode" id="mKeep"> Total men at the beginning</label><span class="sep"></span>
     <label><input type="checkbox" id="cCause" checked> Split by cause</label>
@@ -258,12 +339,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   </div>
 </section>
 
-<section class="ov" id="odead" aria-label="Every man lost, one dot each">
+<section class="ov" id="odead" role="dialog" aria-modal="true" aria-label="Every man lost, one dot each" tabindex="-1">
   <div id="tscroll"><div id="tspace"></div></div>
-  <canvas id="tcv"></canvas>
+  <canvas id="tcv" aria-hidden="true"></canvas>
   <div class="tleg"><div class="n" id="ttot"></div><div class="lab" id="tsub">men lost from Minard's main column, June to December 1812, one dot each, in order</div><div class="lab" style="margin-top:8px">Show only (choose one or more):</div><div id="tcauses" style="margin-top:4px"></div><button id="tall" disabled style="justify-content:center">Show everyone</button><button class="back bk">Back to story</button></div>
 </section>
-<div id="tip" role="status"></div>
+<div id="tip" aria-hidden="true"></div>
+<div class="sr" id="status" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -326,7 +408,7 @@ const SRC={
 const CH=[
  {k:'The map',d:'Paris, 20 November 1869',t:'One band, six variables',ph:'i',ter:'plain',men:422000,
   p1:'Charles Joseph Minard was 88 when he drew Napoleon\'s Russian campaign as a single band of colour. Its width is the army, one millimetre for every 10,000 men. Under it runs the thermometer of the retreat.',
-  p2:'Here the band becomes a landscape. Every leg of the march is a block: as long as the road walked, as wide as the days it took, as tall as the men it cost. In the left column, every man lost is one dot.',
+  p2:'Here the band becomes a landscape. Every leg of the march is a block: as long as the road walked, as wide as the days it took, as tall as the men it cost. In the count of the lost, every man is one dot.',
   wx:'Minard records temperature only for the retreat, in degrees Réaumur.',f:[['Minard\'s scale: 1 mm of band width for every 10,000 men; red going in, black coming back.','minard']]},
  {k:'The Niemen',d:'24 June 1812 · Kovno',t:'Across the river',ph:'a',ter:'pontoon',men:400000,
   p1:'The army crosses the Niemen on pontoon bridges near Kovno. Minard\'s band starts at 422,000 men, the main column of the largest army Europe had yet assembled.',
@@ -377,7 +459,7 @@ CH.forEach((c,i)=>{const L=LEGS.filter(l=>l.ch===i);c.legs=L;c.lost=L.reduce((s,
 let acc=0;CH.forEach(c=>{c.start=acc;acc+=c.lost;c.cum=acc});
 const TOTAL=acc;
 CH[11].p1=`${fmt(TOTAL)} men left Minard's main column and never returned to it: killed or wounded in battle, dead of disease, hunger and cold, taken prisoner, deserted or left behind.`;
-CH[11].p2='Historians put the losses of the whole campaign, flanking corps included, higher still: around half a million. The column on the left now holds every man in Minard\'s count, one dot each.';
+CH[11].p2='Historians put the losses of the whole campaign, flanking corps included, higher still: around half a million. The tally of the lost now holds every man in Minard\'s count, one dot each.';
 // one entry per man: phase + cause colour, and which leg
 const hexU=h=>{const n=parseInt(h.slice(1),16);return (255<<24|(n&255)<<16|(n>>8&255)<<8|(n>>16))>>>0};
 const TONEU={a:TONE.a.map(hexU),r:TONE.r.map(hexU)};
@@ -425,7 +507,7 @@ function pixelTitle(h,out=false){
  if(out?h._st!=='in':h._st==='in')return;h._st=out?'out':'in';
  if(h._cv){cancelAnimationFrame(h._raf);h._cv.remove();h._cv=null}
  const cs=getComputedStyle(h),font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,W=h.clientWidth,fs=parseFloat(cs.fontSize),lh=parseFloat(cs.lineHeight)||fs*1.1;
- const o=document.createElement('canvas').getContext('2d');o.font=font;
+ const o=document.createElement('canvas').getContext('2d',{willReadFrequently:true});o.font=font;
  const lines=[];let cur='';h.textContent.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(o.measureText(t).width>W&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur);
  const H=Math.ceil(lines.length*lh+fs*.35);o.canvas.width=W;o.canvas.height=H;o.font=font;o.fillStyle='#000';o.textBaseline='alphabetic';
  lines.forEach((l,i)=>o.fillText(l,0,i*lh+fs*.92));
@@ -483,7 +565,7 @@ async function pixelSVG(host,svg,anim){
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
  try{await img.decode()}catch(e){el.style.opacity=1;return}
  if(!host.contains(el))return;
- const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');ox.drawImage(img,0,0,W,H);const d=ox.getImageData(0,0,W,H).data;
+ const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d',{willReadFrequently:true});ox.drawImage(img,0,0,W,H);const d=ox.getImageData(0,0,W,H).data;
  const P=3,pts=[];for(let y=0;y<H;y+=P)for(let x=0;x<W;x+=P){const j=(y*W+x)*4;if(d[j+3]>60){pts.push({x,y,c:`rgb(${d[j]},${d[j+1]},${d[j+2]})`,dl:Math.random()*380+(y/H)*120})}}
  const cv=document.createElement('canvas'),r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;cv.style.width=W+'px';cv.style.height=H+'px';host.appendChild(cv);const c=cv.getContext('2d');c.scale(r,r);
  const t0=performance.now(),dur=520;
@@ -685,13 +767,16 @@ $('chap').innerHTML=CH.map((c,i)=>`<a href="#ch${i}" data-i="${i}" class="${c.ph
 $('story').innerHTML=CH.map((c,i)=>`<section class="step" id="ch${i}" data-i="${i}" aria-labelledby="h${i}">
  <div class="eb"><i style="background:${c.ph==='a'?'var(--adv)':c.ph==='r'?'var(--ret)':'var(--ink)'}"></i>${c.d}</div>
  <h2 id="h${i}">${c.t}</h2>
- ${c.lost||i===11?`<div class="loss" style="color:${i===11?'var(--ink)':c.ph==='a'?'var(--adv)':'var(--ret)'}">${i===11?fmt(TOTAL):'−'+fmt(c.lost)}<small>${i===11?'men lost, one dot each in the left column':`men lost${c.km?` over ${fmt(c.km)} km and ${c.days} days`:''}`}</small></div>`:''}
+ ${c.lost||i===11?`<div class="loss" style="color:${i===11?'var(--ink)':c.ph==='a'?'var(--advT)':'var(--retT)'}">${i===11?fmt(TOTAL):'−'+fmt(c.lost)}<small>${i===11?'men lost, one dot each in the count of the lost':`men lost${c.km?` over ${fmt(c.km)} km and ${c.days} days`:''}`}</small></div>`:''}
  <p>${c.p1}</p><p>${c.p2}</p>
  ${i===11?'<div class="cta"><button data-go="2d">Minard\'s map, redrawn</button><button data-go="3d">Explore the 3D map</button><button data-go="dead">See every man lost</button></div>':''}
  <div class="mob">${ledgerHTML(i,false)}</div>
 </section>`).join('')+`<section class="src" id="sources"><h2>How this was made</h2>
 <p>The band, the route and the temperatures follow Minard's 1869 map. A block's length is the straight-line distance between the places Minard names, so the real road was longer. Its width is the days between approximate dates of arrival, and its height is the drop in Minard's band over that leg.</p>
 <p>Minard does not say why men left the band. The split by cause is a model, not a record. Battles are anchored on published casualty figures; the summer losses lean towards disease and desertion, as historians describe; and the winter losses lean towards cold, hunger and capture. "Lost" means lost to the column: killed, wounded, sick, captured, deserted or left behind. The 22,000 men who turned north at the start and the 28,000 who rejoined later are not counted as losses. Where Minard and historians disagree, as at Borodino and Krasnoi, the chapter says so.</p>
+<h2 style="font-size:24px;margin-top:22px">The numbers, leg by leg</h2>
+<p style="font-size:14px;color:var(--mute)">The same figures as the 3D map, as a table. Distances are straight-line kilometres; causes are modelled (see above).</p>
+<div class="tblw" tabindex="0" role="region" aria-label="Losses by leg, table"><table class="tbl"><caption class="sr">Men lost by leg of the march, with dates, distance, days and cause</caption><thead><tr><th scope="col">Leg</th><th scope="col">Dates</th><th scope="col">km</th><th scope="col">Days</th><th scope="col">Men at start</th>${CAUSE.map(c=>`<th scope="col">${c}</th>`).join('')}<th scope="col">Total lost</th></tr></thead><tbody>${LEGS.map(l=>`<tr><th scope="row">${l.ph==='s'?'In Moscow':l.a+' → '+l.b}</th><td>${dstr(l.d0)}–${dstr(l.d1)}</td><td>${l.km}</td><td>${l.days}</td><td>${fmt(l.m0)}</td>${l.c.map(v=>`<td>${fmt(v)}</td>`).join('')}<td>${fmt(l.lost)}${l.join?` (+${fmt(l.join)} rejoin)`:''}</td></tr>`).join('')}</tbody></table></div>
 <h2 style="font-size:24px;margin-top:22px">Sources</h2><ol>${Object.values(SRC).map(s=>`<li><a href="${s[1]}">${s[0]}</a></li>`).join('')}</ol></section>`;
 
 /* ================= DOT COLUMNS ================= */
@@ -719,7 +804,7 @@ function paintDots(cv,scroller,count,o){
 }
 const L={shown:0,target:0};
 const mobile=()=>matchMedia('(max-width:900px)').matches;
-function leftOpts(){return mobile()?{x0:178,x1:8,top:76,newest:true,space:$('dspace'),ink:css('--ink'),bg:css('--panel')}:{x0:10,x1:10,top:282,newest:true,space:$('dspace'),ink:css('--ink'),bg:css('--panel')}}
+function leftOpts(){return mobile()?{x0:104,x1:8,top:44,newest:true,space:$('dspace'),ink:css('--ink'),bg:css('--panel')}:{x0:10,x1:10,top:282,newest:true,space:$('dspace'),ink:css('--ink'),bg:css('--panel')}}
 function drawLeft(){paintDots($('dcv'),$('dscroll'),L.shown,leftOpts());$('lost').textContent=fmt(L.shown)}
 $('dscroll').addEventListener('scroll',drawLeft,{passive:true});
 (function countLoop(){if(L.shown!==L.target){const d=L.target-L.shown,st=RM?Math.abs(d):Math.max(120,Math.abs(d)/55);L.shown+=Math.sign(d)*Math.min(Math.abs(d),Math.ceil(st));
@@ -727,7 +812,7 @@ $('dscroll').addEventListener('scroll',drawLeft,{passive:true});
 // full toll
 const T={sel:new Set(),map:null,count:TOTAL,keep:null,fadeA:1,noLabels:false,raf:0};
 function tOpts(){return {x0:22,x1:mobile()?22:340,top:24,newest:false,space:$('tspace'),ink:'#0a0a0a',bg:'#fff',map:T.map,keep:T.keep,fadeA:T.fadeA,noLabels:T.noLabels}}
-function drawToll(){paintDots($('tcv'),$('tscroll'),T.count,tOpts())}
+function drawToll(){$('odead').style.setProperty('--tlh',mobile()?document.querySelector('.tleg').offsetHeight+'px':'0px');paintDots($('tcv'),$('tscroll'),T.count,tOpts())}
 // selected cause buttons fill black from the bottom up in pixel steps
 function pixFill(btn,on,col='#0a0a0a'){
  const cv=btn.querySelector('canvas'),W=btn.clientWidth,H=btn.clientHeight,r=devicePixelRatio||1;if(!W||!H)return;
@@ -738,7 +823,8 @@ function pixFill(btn,on,col='#0a0a0a'){
   c.clearRect(0,0,W,H);if(k>=1)c.fillRect(0,0,W,H);else if(k>0)for(const [x,y,th] of btn._cells)if(th<k)c.fillRect(x,y,4,4);
   btn.classList.toggle('on',k>=.45);if(k!==target)btn._raf=requestAnimationFrame(fr)})(last);
 }
-document.querySelectorAll('.views .pxb').forEach(b=>{b.addEventListener('mouseenter',()=>{if(b.getAttribute('aria-pressed')!=='true')pixFill(b,true,css('--ink'))});b.addEventListener('mouseleave',()=>pixFill(b,false,css('--ink')))});
+const HOV=matchMedia('(hover:hover)');
+document.querySelectorAll('.views .pxb').forEach(b=>{b.addEventListener('mouseenter',()=>{if(HOV.matches&&b.getAttribute('aria-pressed')!=='true')pixFill(b,true,css('--ink'))});b.addEventListener('mouseleave',()=>pixFill(b,false,css('--ink')))});
 function buildMap(sel){if(!sel.size)return null;let n=0;for(let i=0;i<TOTAL;i++)if(sel.has(DCAU[i]))n++;const m=new Uint32Array(n);n=0;for(let i=0;i<TOTAL;i++)if(sel.has(DCAU[i]))m[n++]=i;return m}
 function setFilter(sel){
  cancelAnimationFrame(T.raf);const next=buildMap(sel),N=next?next.length:TOTAL;
@@ -760,13 +846,14 @@ $('ttot').textContent=fmt(TOTAL);
 $('tcauses').innerHTML=CAUSE.map((c,k)=>{const n=LEGS.reduce((s,l)=>s+l.c[k],0);return `<button data-c="${k}" aria-pressed="false"><canvas></canvas><b><span class="sw" style="background:linear-gradient(90deg,${TONE.a[k]} 50%,${TONE.r[k]} 50%);border:1px solid #fff;outline:1px solid #0a0a0a"></span>${c} · ${fmt(n)}</b></button>`}).join('');
 $('tcauses').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c,n=new Set(T.sel);n.has(k)?n.delete(k):n.add(k);T.sel=n;setFilter(n)});
 $('tall').addEventListener('click',()=>{T.sel=new Set();setFilter(T.sel)});
-$('tscroll').addEventListener('mousemove',e=>{const o=tOpts(),sc=$('tscroll'),rc=sc.getBoundingClientRect(),cols=Math.max(1,Math.floor((sc.clientWidth-o.x0-o.x1)/PITCH));
+const tollTip=e=>{const o=tOpts(),sc=$('tscroll'),rc=sc.getBoundingClientRect(),cols=Math.max(1,Math.floor((sc.clientWidth-o.x0-o.x1)/PITCH));
  const x=e.clientX-rc.left-o.x0,y=e.clientY-rc.top+sc.scrollTop-o.top;const col=Math.floor(x/PITCH),row=Math.floor(y/PITCH),kk=row*cols+col;
  if(x<0||col>=cols||y<0||kk>=T.count){hideTip();return}const i=T.map?T.map[kk]:kk;const l=LEGS[DLEG[i]];
- showTip(e,`<b>Man ${fmt(i+1)} of ${fmt(TOTAL)}</b><br>${l.a} → ${l.b}, ${dstr(l.d0)}–${dstr(l.d1)}<br>${CAUSE[DCAU[i]]}`)});
-$('tscroll').addEventListener('mouseleave',hideTip);
-$('m2').addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,t.getAttribute('data-tip'));else hideTip()});$('m2').addEventListener('mouseleave',hideTip);
-function showTip(e,h){const t=$('tip');t.innerHTML=h;t.style.display='block';t.style.left=Math.min(innerWidth-290,e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'}
+ showTip(e,`<b>Man ${fmt(i+1)} of ${fmt(TOTAL)}</b><br>${l.a} → ${l.b}, ${dstr(l.d0)}–${dstr(l.d1)}<br>${CAUSE[DCAU[i]]}`)};
+$('tscroll').addEventListener('mousemove',tollTip);$('tscroll').addEventListener('click',tollTip);
+$('tscroll').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip()});$('tscroll').addEventListener('scroll',hideTip,{passive:true});$('o2d').addEventListener('scroll',hideTip,{passive:true});document.querySelector('.m2scroll').addEventListener('scroll',hideTip,{passive:true});
+const m2Tip=e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,t.getAttribute('data-tip'));else hideTip()};$('m2').addEventListener('mousemove',m2Tip);$('m2').addEventListener('click',m2Tip);$('m2').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip()});
+function showTip(e,h){const t=$('tip');t.innerHTML=h;t.style.display='block';const w=t.offsetWidth,ht=t.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=Math.max(8,e.clientX-w-14);if(y+ht>innerHeight-8)y=Math.max(8,e.clientY-ht-14);t.style.left=x+'px';t.style.top=y+'px'}
 function hideTip(){$('tip').style.display='none'}
 
 /* ================= 3D ================= */
@@ -809,11 +896,13 @@ function buildWorld(remain){
  return {root,legs,mats};
 }
 const places=[...new Set(LEGS.flatMap(l=>[l.a,l.b]))];
+const MAJOR=new Set(['Vilna','Vitebsk','Smolensk','Moscow','Studienka']);
 function lightUp(sc){sc.add(new THREE.AmbientLight(0xffffff,.72));const d=new THREE.DirectionalLight(0xffffff,.55);d.position.set(-30,60,40);sc.add(d)}
 let M=null,MINI=null;
 function initMain(){
  if(!G.ok){$('stage').innerHTML='<p style="padding:40vh 20px 0;text-align:center">The 3D map needs WebGL and could not load here.</p>';return}
  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setClearColor(0xffffff,0);
+ R.domElement.setAttribute('role','img');R.domElement.setAttribute('aria-label','3D block map of the campaign: each leg of the march is a block, length is distance, width is days, height is men lost, stacked by cause. The same figures are in the table at the end of the story.');
  const sc=new THREE.Scene();lightUp(sc);const w=buildWorld(true);sc.add(w.root);
  const cam=new THREE.PerspectiveCamera(32,1,1,2000);cam.position.set(-14,92,140);
  const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(2,10,-2);ctl.enableDamping=true;ctl.autoRotate=!RM;ctl.autoRotateSpeed=.35;ctl.maxPolarAngle=1.45;ctl.enableZoom=false;ctl.minDistance=30;ctl.maxDistance=300;
@@ -831,17 +920,23 @@ function initMain(){
   const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};const meshes=[];w.root.traverse(o=>{if(o.isMesh&&!o.userData.ghost&&vis(o))meshes.push(o)});return ray.intersectObjects(meshes)[0]};
  let down=null;
  R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
- R.domElement.addEventListener('pointermove',e=>{const h=pick(e);if(h){const l=LEGS[h.object.userData.leg],k=h.object.userData.k;
+ R.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const h=pick(e);if(h){const l=LEGS[h.object.userData.leg],k=h.object.userData.k;
    if(k===-2){const p0=Math.round(l.m0/4220),p1=Math.round(l.m1/4220);showTip(e,`<b>${l.ph==='s'?'Moscow, '+l.days+' days':l.a+' → '+l.b}</b><br>${dstr(l.d0)}–${dstr(l.d1)}<br>${fmt(l.m0)} → ${fmt(l.m1)} men still marching<br>${p0}% → ${p1}% of the 422,000 who crossed`);R.domElement.style.cursor='pointer'}else
    showTip(e,l.ph==='s'?`<b>Moscow</b><br>${l.days} days, no distance<br>No losses in Minard's count`:`<b>${l.a} → ${l.b}</b><br>${dstr(l.d0)}–${dstr(l.d1)} · ${l.days} days · ${l.km} km<br>${fmt(l.lost)} lost${k>=0?`<br>this layer: ${CAUSE[k]}, ${fmt(l.c[k])}`:''}${l.join?`<br>+${fmt(l.join)} rejoined`:''}`);R.domElement.style.cursor='pointer'}
   else{hideTip();R.domElement.style.cursor='grab'}
   if(M.host===$('o3dStage')){ray.setFromCamera(mv,cam);if(ray.ray.intersectPlane(ground,gp)){const lon=gp.x/6.4+30.7,lat=-gp.z/11.1+55.1;const c=$('coord');c.textContent=`${lat.toFixed(2)}°N ${lon.toFixed(2)}°E`;c.style.left=(e.clientX+16)+'px';c.style.top=(e.clientY-$('top').offsetHeight-26)+'px'}}});
- R.domElement.addEventListener('pointerleave',hideTip);
- R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=pick(e);if(h){const ch=LEGS[h.object.userData.leg].ch;hideTip();view('story');goCh(ch)}});
+ R.domElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip()});
+ R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
+  if(M.host===$('stage')&&mobile()){view('3d');return}
+  const h=pick(e);if(!h){M.tapLeg=null;hideTip();return}const leg=h.object.userData.leg;
+  if(e.pointerType!=='mouse'&&M.tapLeg!==leg){M.tapLeg=leg;const l=LEGS[leg];showTip(e,`<b>${l.ph==='s'?'Moscow, '+l.days+' days':l.a+' → '+l.b}</b><br>${dstr(l.d0)}–${dstr(l.d1)}${l.lost?' · '+fmt(l.lost)+' lost':''}<br>${M.mode==='keep'?fmt(l.m1)+' men left, '+Math.round(l.m1/4220)+'% of 422,000':'Tap again to read this chapter'}`);return}
+  M.tapLeg=null;hideTip();view('story');goCh(LEGS[leg].ch,true)});
  new IntersectionObserver(es=>{M.heroVis=es[0].isIntersecting},{threshold:.01}).observe($('hero'));
  (function loop(){requestAnimationFrame(loop);if(!(M.heroVis&&M.host===$('stage'))&&M.host!==$('o3dStage'))return;M.ctl.update();R.render(sc,cam);placeLabels()})();
 }
-function mount(host){M.host=host;host.appendChild(M.R.domElement);host.appendChild(M.lab);sizeMain()}
+function mount(host){M.host=host;host.appendChild(M.R.domElement);host.appendChild(M.lab);touchMode();sizeMain()}
+function touchMode(){if(!M)return;const still=M.host===$('stage')&&mobile();M.ctl.enabled=!still;M.R.domElement.style.touchAction=still?'pan-y':'none';
+ let t=$('stage').querySelector('.tap');if(still&&!t){t=document.createElement('div');t.className='tap';t.textContent='Tap to explore the map';$('stage').appendChild(t)}if(t)t.hidden=!still}
 function sizeMain(){if(!M)return;const h=M.host,W=h.clientWidth,H=h.clientHeight;if(!W||!H)return;M.R.setSize(W,H,false);M.cam.aspect=W/H;
  M.cam.clearViewOffset();M.cam.updateProjectionMatrix();fitCam()}
 // keep the whole route in view: pull the camera back until the scene's width and height both fit
@@ -849,10 +944,11 @@ function fitCam(){if(!M)return;const a=M.cam.aspect,t=Math.tan(M.cam.fov*Math.PI
 function placeLabels(){const W=M.host.clientWidth,H=M.host.clientHeight,v=new THREE.Vector3();
  const put=(o,show)=>{if(!show){o.e.style.display='none';return}v.copy(o.v).project(M.cam);if(v.z>1){o.e.style.display='none';return}o.e.style.display='block';o.e.style.transform=`translate(${((v.x+1)/2*W+6).toFixed(0)}px,${((1-v.y)/2*H+4).toFixed(0)}px)`};
  const vis=new Set();LEGS.forEach((l,i)=>{if(M.w.legs[i].visible){vis.add(l.a);vis.add(l.b)}});
- M.pl.forEach((o,i)=>put(o,M.labels&&vis.has(places[i])));
- LEGS.filter(l=>l.join).forEach((l,j)=>put(M.jn[j],M.labels&&M.w.legs[l.i].visible));
- put({e:M.ms,v:M.msv},M.labels&&M.w.legs[9].visible&&M.mode==='lost');
- M.KEEP.forEach(o=>{const g=M.w.legs[o.i];const ws=new THREE.Vector3();g.children[0].updateMatrixWorld();put({e:o.e,v:o.v},M.mode==='keep'&&g.visible)});
+ const sm=mobile(),hero=M.host===$('stage');
+ M.pl.forEach((o,i)=>put(o,M.labels&&vis.has(places[i])&&(!sm||MAJOR.has(places[i]))));
+ LEGS.filter(l=>l.join).forEach((l,j)=>put(M.jn[j],M.labels&&!sm&&M.w.legs[l.i].visible));
+ put({e:M.ms,v:M.msv},M.labels&&!sm&&M.w.legs[9].visible&&M.mode==='lost');
+ M.KEEP.forEach((o,k)=>{const g=M.w.legs[o.i];put({e:o.e,v:o.v},M.mode==='keep'&&g.visible&&(!sm||k===0||k===4||k===8))});
 }
 function applyLegs(n){if(!M)return;const a=$('cAdv').checked,r=$('cRet').checked,split=$('cCause').checked;
  M.w.legs.forEach(g=>{g.userData.lostG.visible=M.mode==='lost';if(g.userData.keepG)g.userData.keepG.visible=M.mode==='keep'});$('cCause').disabled=M.mode==='keep';
@@ -872,7 +968,7 @@ function initMini(){
  const sc=new THREE.Scene();lightUp(sc);const w=buildWorld();sc.add(w.root);const cam=new THREE.PerspectiveCamera(30,1,1,1000);cam.position.set(0,120,150);cam.lookAt(0,8,-2);
  MINI={R,sc,w,cam,t0:performance.now()};
  const sz=()=>{const s=cv.clientWidth;if(s)R.setSize(s,s,false)};sz();new ResizeObserver(sz).observe(cv);
- (function loop(t){requestAnimationFrame(loop);if(!MINI.vis&&MINI.drawn)return;MINI.drawn=1;
+ (function loop(t){requestAnimationFrame(loop);if((!MINI.vis||OPEN)&&MINI.drawn)return;MINI.drawn=1;
   w.root.rotation.y=RM?0:Math.sin(t/5200)*.35;if(MINI.tx!=null){MINI.cx=(MINI.cx||0)+(MINI.tx-(MINI.cx||0))*.06;MINI.cz=(MINI.cz||0)+(MINI.tz-(MINI.cz||0))*.06;cam.position.set(MINI.cx,120,150+MINI.cz);cam.lookAt(MINI.cx,8,MINI.cz-2)}R.render(sc,cam)})(0);
  new IntersectionObserver(es=>{MINI.vis=es[0].isIntersecting},{threshold:.01}).observe(cv);
 }
@@ -883,17 +979,18 @@ function miniShow(ch){if(!MINI)return;let sx=0,sz=0,n=0;MINI.w.legs.forEach((g,i
 let cur=-1;
 function setCh(i){if(i===cur)return;cur=i;
  document.querySelectorAll('.chap a').forEach(a=>a.classList.toggle('on',+a.dataset.i===i));
- const on=document.querySelector('.chap a.on');if(on){const n=$('chap');n.scrollTo({left:on.offsetLeft-n.clientWidth/2+on.clientWidth/2,behavior:RM?'auto':'smooth'})}
+ const on=document.querySelector('.chap a.on');if(on){const n=$('chap'),a=on.getBoundingClientRect(),b=n.getBoundingClientRect();n.scrollTo({left:n.scrollLeft+a.left-b.left-n.clientWidth/2+a.width/2,behavior:RM?'auto':'smooth'})}
  const cold=!!CH[i].cold;if(cold!==(CW.target??document.body.classList.contains('cold'))){CW.target=cold;coldWipe(cold)}
  if(!mobile()){const lg=$('ledger');lg.innerHTML=ledgerHTML(i,true);lg.scrollTop=0;
   setTimeout(()=>{pixelSVG($('pxC'),causeBar(CH[i],CH[i].ph),1);pixelSVG($('pxT'),tile(CH[i].ter),1);pixelSVG($('pxW'),weather(i),1)},40)}
+ $('status').textContent=`Chapter ${i+1} of ${CH.length}: ${CH[i].k}. ${i===0?'':fmt(CH[i].cum)+' men lost so far.'}`;
  L.target=i===0?0:CH[i].cum;if(i>0&&CH[i].lost)$('dscroll').scrollTop=0;
  miniShow(i);if(S.on&&CH[i].lost)twinkle(.05);
 }
 // reveal by scroll position (works inside embedded frames, where observer margins are ignored)
 const REV=[...document.querySelectorAll('.step h2,.step .loss,.step > p')];
 if(!RM)REV.forEach(el=>el.classList.add(el.tagName==='H2'?'pxw':'pxp'));
-function reveal(){const line=innerHeight*.8;REV.forEach(el=>{const top=el.getBoundingClientRect().top,inn=top<line;
+function reveal(){const dk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock'))||0,line=(innerHeight-dk)*.84;REV.forEach(el=>{const top=el.getBoundingClientRect().top,inn=top<line;
  if(el.tagName==='H2')pixelTitle(el,!inn);else dissolve(el,el.classList.contains('loss')?250:450,!inn)})}
 // the active chapter comes from the scroll position itself, so fast scrolls and the sources section never leave a stale state
 const steps=[...document.querySelectorAll('.step')];let scq=false;
@@ -903,8 +1000,17 @@ addEventListener('scroll',()=>{if(!scq){scq=true;requestAnimationFrame(syncCh)}}
 // fallbacks for embedded viewers: also check on visibility changes and on a light timer
 const io2=new IntersectionObserver(()=>{if(!scq){scq=true;requestAnimationFrame(syncCh)}},{threshold:[0,.25,.5,.75,1]});steps.forEach(x=>io2.observe(x));
 let lastSY=-1;setInterval(()=>{const y=scrollY+document.documentElement.scrollTop;if(y!==lastSY&&!scq){lastSY=y;scq=true;requestAnimationFrame(syncCh)}},200);
-function goCh(i){const s=$('ch'+i);if(s)s.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function goCh(i,focus){const s=$('ch'+i);if(!s)return;s.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});if(focus){const h=$('h'+i);h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
+let OPEN=null,SY=0,LASTF=null;
 function view(v){
+ const ov=v==='2d'?$('o2d'):v==='3d'?$('o3d'):v==='dead'?$('odead'):null;
+ if(ov&&!OPEN){SY=scrollY;LASTF=document.activeElement}
+ document.documentElement.classList.toggle('ovl',!!ov);
+ $('hero').inert=!!ov;document.querySelector('.grid').inert=!!ov;document.querySelector('.skip').inert=!!ov;
+ const was=OPEN;OPEN=ov;
+ if(!ov&&was){scrollTo(0,SY);if(LASTF&&LASTF.focus&&document.contains(LASTF))LASTF.focus({preventScroll:true})}
+ if(ov&&ov!==was)requestAnimationFrame(()=>ov.focus({preventScroll:true}));
+ $('o3d').classList.remove('opts');$('optT').setAttribute('aria-expanded','false');
  ['vStory','v2d','v3d','vDead'].forEach(id=>$(id).setAttribute('aria-pressed',String(({vStory:'story',v2d:'2d',v3d:'3d',vDead:'dead'})[id]===v)));
  $('o2d').classList.toggle('on',v==='2d');if(v==='2d'){const m=minard2d();requestAnimationFrame(()=>pixelSVG($('m2'),m.svg,1))}
  $('o3d').classList.toggle('on',v==='3d');$('odead').classList.toggle('on',v==='dead');hideTip();
@@ -917,11 +1023,15 @@ $('vStory').onclick=()=>view('story');$('v2d').onclick=()=>view('2d');$('v3d').o
 document.querySelectorAll('.back').forEach(b=>b.addEventListener('click',()=>view('story')));
 $('begin').onclick=()=>goCh(0);
 $('win').addEventListener('click',()=>view('3d'));$('win').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();view('3d')}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)view(b.dataset.go);const a=e.target.closest('.chap a');if(a){e.preventDefault();view('story');goCh(+a.dataset.i)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')view('story')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)view(b.dataset.go);const a=e.target.closest('.chap a');if(a){e.preventDefault();view('story');goCh(+a.dataset.i,true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN)view('story')});
+$('optT').addEventListener('click',()=>{const on=!$('o3d').classList.contains('opts');$('o3d').classList.toggle('opts',on);$('optT').setAttribute('aria-expanded',String(on));requestAnimationFrame(sizeMain)});
 
 /* ================= LAYOUT ================= */
-function setTh(){document.documentElement.style.setProperty('--th',$('top').offsetHeight+'px')}
+function setTh(){const de=document.documentElement.style,lf=document.querySelector('.left'),m=mobile();
+ de.setProperty('--th',$('top').offsetHeight+'px');
+ de.setProperty('--band',m&&getComputedStyle(lf).position==='sticky'?lf.offsetHeight+'px':'0px');
+ de.setProperty('--dock',m?document.querySelector('.views').offsetHeight+'px':'0px');touchMode()}
 const roMain=new ResizeObserver(()=>{setTh();drawLeft();sizeMain();if($('odead').classList.contains('on'))drawToll()});
 roMain.observe(document.body);
 setTh();
@@ -929,6 +1039,8 @@ try{initMain()}catch(err){console.error(err);G.ok=false}
 try{initMini()}catch(err){console.error(err)}
 drawLeft();
 document.fonts.ready.then(()=>{pixelTitle($('htitle'));drawLeft();reveal()});
+const taIO=new IntersectionObserver(es=>es.forEach(x=>x.target.classList.toggle('taoff',!x.isIntersecting)),{rootMargin:'200px 0px'});
+document.querySelectorAll('.step,#ledger').forEach(el=>{el.classList.add('taoff');taIO.observe(el)});
 }
 </script>
 </body>
